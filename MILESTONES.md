@@ -146,10 +146,10 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 12 — Visual Effects
-- [ ] Tire smoke (slip-magnitude-driven), dust (surface-dependent), nitro trail, collision sparks implemented as pooled/instanced emitters (no per-frame `new` allocation, per TDD §13)
-- [ ] Rain and snow weather systems implemented and toggleable per track config
-- [ ] Day/night cycle implemented (animated light + sky/HDRI blend)
-- [ ] All effects verified against the Phase 14 perf budget preview (not deferred blindly — a quick budget check now avoids a bad surprise later)
+- [x] Tire smoke (slip-magnitude-driven), dust (surface-dependent), nitro trail, collision sparks implemented as pooled/instanced emitters (no per-frame `new` allocation, per TDD §13)
+- [x] Rain and snow weather systems implemented and toggleable per track config
+- [x] Day/night cycle implemented (animated light + sky/HDRI blend)
+- [x] All effects verified against the Phase 14 perf budget preview (not deferred blindly — a quick budget check now avoids a bad surprise later)
 
 **Exit criteria:** Full effects suite active simultaneously (8-car race, nitro + drift + rain) without dropping meaningfully below 60 FPS budget headroom.
 

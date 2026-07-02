@@ -15,8 +15,11 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { CameraRig, type CameraMode } from './scene/vehicle/CameraRig';
 import { VehicleRig } from './scene/vehicle/VehicleRig';
 import { RemoteVehicleRig } from './scene/vehicle/RemoteVehicleRig';
-import { EnvironmentLighting } from './scene/environment/EnvironmentLighting';
 import { GarageStudioLighting } from './scene/environment/GarageStudioLighting';
+import { VehicleEffects } from './scene/effects/VehicleEffects';
+import { WeatherSystem, type WeatherType } from './scene/effects/WeatherSystem';
+import { DayNightCycle } from './scene/effects/DayNightCycle';
+import { Environment } from '@react-three/drei';
 import { CityTrackRenderer } from './scene/track/CityTrackRenderer';
 import { CheckpointSystem, type CheckpointEvent } from './scene/track/CheckpointSystem';
 import { TrackBoundaries } from './scene/track/TrackBoundaries';
@@ -38,6 +41,7 @@ import { BotFleet, type BotState } from './ai/BotFleet';
 import { BotVehicleRig } from './ai/BotVehicleRig';
 
 const CAMERA_MODES: CameraMode[] = ['chase', 'hood', 'bumper', 'cinematic'];
+const WEATHER_MODES: WeatherType[] = ['clear', 'rain', 'snow'];
 const VIEW_MODES = ['track', 'garage'] as const;
 const VEHICLE_IDS = listVehicleDefinitions().map((v) => v.id);
 const CITY_TRACK = getTrackDefinition('city_circuit_01');
@@ -263,6 +267,7 @@ function TrackScene({
       <TrackBoundaries track={CITY_TRACK} physics={predictionWorld} />
       <group ref={targetRef}>
         <VehicleRig vehicleId={vehicleId} sim={predictionWorld.vehicleSim} paintHex={paintHex} />
+        <VehicleEffects sim={predictionWorld.vehicleSim} vehicleBody={predictionWorld.vehicleBody} />
       </group>
       <CheckpointSystem
         track={CITY_TRACK}
@@ -307,6 +312,7 @@ interface SceneProps {
   vehicleId: string;
   paintHex?: string;
   viewMode: 'track' | 'garage';
+  weatherMode: WeatherType;
   predictionWorld: PredictionWorld | null;
   keyboard: KeyboardControls;
   hudRefs: HudRefs;
@@ -321,13 +327,21 @@ interface SceneProps {
 }
 
 function Scene({
-  cameraMode, vehicleId, paintHex, viewMode, predictionWorld, keyboard, hudRefs,
+  cameraMode, vehicleId, paintHex, viewMode, weatherMode, predictionWorld, keyboard, hudRefs,
   onCheckpoint, onRacePhaseChange, remoteVehicles, botStates, botFleetRef, networkClientRef, inputSeqRef, pendingAck,
 }: SceneProps) {
   return (
     <>
       <Suspense fallback={null}>
-        {viewMode === 'garage' ? <GarageStudioLighting /> : <EnvironmentLighting preset="sunset" />}
+        {viewMode === 'garage' ? (
+          <GarageStudioLighting />
+        ) : (
+          <>
+            <Environment preset="sunset" />
+            <DayNightCycle />
+            <WeatherSystem weather={weatherMode} />
+          </>
+        )}
       </Suspense>
       {viewMode === 'track' && predictionWorld && keyboard ? (
         <TrackScene
@@ -482,6 +496,7 @@ export default function App() {
   const cameraMode = useCameraModeCycle();
   const [vehicleId, setVehicleId] = useKeyCycle('v', VEHICLE_IDS);
   const [viewMode] = useKeyCycle('g', VIEW_MODES);
+  const [weatherMode] = useKeyCycle('w', WEATHER_MODES);
 
   // Re-render when profile (paint) changes
   useEffect(() => PlayerProfileStore.subscribe(() => profileVersion((n) => n + 1)), []);
@@ -649,6 +664,7 @@ export default function App() {
           vehicleId={vehicleId}
           paintHex={currentPaintHex}
           viewMode={viewMode}
+          weatherMode={weatherMode}
           predictionWorld={predictionWorld}
           keyboard={keyboard!}
           hudRefs={hudRefs}
