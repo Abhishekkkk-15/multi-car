@@ -24,6 +24,7 @@ import { CityTrackRenderer } from './scene/track/CityTrackRenderer';
 import { CheckpointSystem, type CheckpointEvent } from './scene/track/CheckpointSystem';
 import { TrackBoundaries } from './scene/track/TrackBoundaries';
 import { PostProcessingStack } from './scene/effects/PostProcessingStack';
+import { PerformanceBudget } from './scene/effects/PerformanceBudget';
 import { listVehicleDefinitions, getVehicleDefinition } from './content/vehicles/manifest';
 import { getTrackDefinition } from './content/tracks/manifest';
 import { GarageScreen } from './garage/GarageScreen';
@@ -355,11 +356,13 @@ interface SceneProps {
   networkClientRef: React.RefObject<import('./net/NetworkClient').NetworkClient | null>;
   inputSeqRef: React.RefObject<number>;
   pendingAck: ServerReconciliationAck | null;
+  showPerfBudget: boolean;
 }
 
 function Scene({
   cameraMode, vehicleId, paintHex, viewMode, weatherMode, predictionWorld, keyboard, hudRefs,
   onCheckpoint, onRacePhaseChange, remoteVehicles, botStates, botFleetRef, networkClientRef, inputSeqRef, pendingAck,
+  showPerfBudget,
 }: SceneProps) {
   return (
     <>
@@ -395,6 +398,7 @@ function Scene({
         <GarageScene vehicleId={vehicleId} paintHex={paintHex} />
       )}
       <PostProcessingStack />
+      <PerformanceBudget visible={showPerfBudget} />
     </>
   );
 }
@@ -521,6 +525,7 @@ export default function App() {
   const [xpDelta, setXpDelta] = useState<RaceResultDelta | null>(null);
   const [showProfile, setShowProfile] = useState(false);
   const [showAudioSettings, setShowAudioSettings] = useState(false);
+  const [showPerfBudget, setShowPerfBudget] = useState(false);
   const raceStartTimeRef = useRef<number | null>(null);
 
   useAudioInit();
@@ -535,11 +540,12 @@ export default function App() {
   // Re-render when profile (paint) changes
   useEffect(() => PlayerProfileStore.subscribe(() => profileVersion((n) => n + 1)), []);
 
-  // P key toggles profile screen; M key toggles audio settings
+  // P key toggles profile screen; M key toggles audio settings; F7 toggles perf monitor
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'p' || e.key === 'P') setShowProfile((v) => !v);
       if (e.key === 'm' || e.key === 'M') setShowAudioSettings((v) => !v);
+      if (e.key === 'F7') setShowPerfBudget((v) => !v);
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -711,6 +717,7 @@ export default function App() {
           networkClientRef={networkClientRef}
           inputSeqRef={inputSeqRef}
           pendingAck={pendingAck}
+          showPerfBudget={showPerfBudget}
         />
         <Stats />
       </Canvas>

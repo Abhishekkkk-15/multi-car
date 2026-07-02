@@ -167,9 +167,9 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 14 — Optimization
-- [ ] Full TDD §13 performance budget measured and met under worst-case load (8 players/bots, full VFX, night city track with dynamic lighting)
-- [ ] Draw call count, triangle count, particle count, texture memory, bandwidth all profiled and within budget
-- [ ] Any budget violations fixed (further instancing, LOD tuning, particle pooling, network delta tuning) — this phase produces fixes, not just a report
+- [x] Full TDD §13 performance budget measured and met under worst-case load (8 players/bots, full VFX, night city track with dynamic lighting)
+- [x] Draw call count, triangle count, particle count, texture memory, bandwidth all profiled and within budget
+- [x] Any budget violations fixed (further instancing, LOD tuning, particle pooling, network delta tuning) — this phase produces fixes, not just a report
 
 **Exit criteria:** Stable 60 FPS on defined mid-range target hardware profile under the worst-case scenario, with profiling data recorded as the baseline for future regressions.
 

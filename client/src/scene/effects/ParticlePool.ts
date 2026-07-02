@@ -34,6 +34,8 @@ export class ParticlePool {
   readonly mesh: THREE.InstancedMesh;
   protected readonly particles: Particle[];
   protected readonly maxCount: number;
+  /** Ring-buffer write head — O(1) slot acquisition (overwrites oldest when full). */
+  private head = 0;
 
   constructor(
     maxCount: number,
@@ -64,20 +66,15 @@ export class ParticlePool {
   }
 
   spawn(x: number, y: number, z: number, vx: number, vy: number, vz: number, maxLife: number, size: number, r: number, g: number, b: number): void {
-    // Find first inactive slot
-    for (let i = 0; i < this.maxCount; i++) {
-      const p = this.particles[i]!;
-      if (!p.active) {
-        p.active = true;
-        p.x = x; p.y = y; p.z = z;
-        p.vx = vx; p.vy = vy; p.vz = vz;
-        p.life = 1; p.maxLife = maxLife;
-        p.size = size;
-        p.r = r; p.g = g; p.b = b;
-        return;
-      }
-    }
-    // Pool full — oldest active particle gets recycled (skip for now, just miss the spawn)
+    // Ring-buffer: always write to head, evicting the oldest particle if needed.
+    const p = this.particles[this.head]!;
+    p.active = true;
+    p.x = x; p.y = y; p.z = z;
+    p.vx = vx; p.vy = vy; p.vz = vz;
+    p.life = 1; p.maxLife = maxLife;
+    p.size = size;
+    p.r = r; p.g = g; p.b = b;
+    this.head = (this.head + 1) % this.maxCount;
   }
 
   tick(dt: number): void {
