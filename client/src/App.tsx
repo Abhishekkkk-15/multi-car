@@ -538,7 +538,7 @@ export default function App() {
   const cameraMode = useCameraModeCycle();
   const [vehicleId, setVehicleId] = useKeyCycle('v', VEHICLE_IDS);
   const [viewMode] = useKeyCycle('g', VIEW_MODES);
-  const [weatherMode] = useKeyCycle('w', WEATHER_MODES);
+  const [weatherMode] = useKeyCycle('F5', WEATHER_MODES);
 
   // Re-render when profile (paint) changes
   useEffect(() => PlayerProfileStore.subscribe(() => profileVersion((n) => n + 1)), []);
