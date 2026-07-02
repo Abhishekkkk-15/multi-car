@@ -65,6 +65,13 @@ export function XpToast({ delta, onDone }: { delta: RaceResultDelta; onDone: () 
           ★ NEW FASTEST LAP
         </div>
       )}
+
+      {delta.mmrDelta !== 0 && (
+        <div style={{ marginTop: 8, fontSize: 11, fontWeight: 700, color: delta.mmrDelta > 0 ? '#00f0ff' : '#ff4444', letterSpacing: 1 }}>
+          MMR {delta.mmrDelta > 0 ? '+' : ''}{delta.mmrDelta}
+          {delta.rankChanged && <span style={{ marginLeft: 8, color: '#ffd700' }}>RANK UP: {delta.newRankTier.toUpperCase()}</span>}
+        </div>
+      )}
     </div>
   );
 }

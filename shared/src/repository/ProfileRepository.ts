@@ -1,4 +1,10 @@
 import type { PlayerProfile, VehicleCustomization } from '../schemas/profile.schema';
+import {
+  updateRating,
+  raceToMatchResults,
+  rankTierFromMmr,
+  type Glicko2Rating,
+} from '../math/mmr';
 
 /**
  * Architecture seam (ARCHITECTURE.md §6): switch from in-memory to
@@ -32,6 +38,9 @@ export interface RaceResultDelta {
   newLevel: number;
   prevLevel: number;
   newFastestLap: boolean;
+  mmrDelta: number;
+  rankChanged: boolean;
+  newRankTier: string;
 }
 
 function xpForResult(result: RaceResult): number {
@@ -113,11 +122,34 @@ export class InMemoryProfileRepository implements ProfileRepository {
     const prevFastest = prev.stats.fastestLaps[result.trackId];
     const newFastestLap = prevFastest === undefined || result.finishTimeMs < prevFastest;
 
+    // Glicko-2 MMR update: treat all other finishers as opponents at default rating
+    const currentRating: Glicko2Rating = {
+      r: prev.rank.mmr,
+      rd: 200,
+      sigma: 0.06,
+    };
+
+    // Simulate opponent ratings (bots rated near default 1500 with moderate RD)
+    const opponentPositions = Array.from({ length: result.totalPlayers - 1 }, (_, i) => ({
+      position: i + 1 < result.position ? i + 1 : i + 2, // positions excluding ours
+      r: 1500,
+      rd: 200,
+    }));
+
+    const matchResults = raceToMatchResults(result.position, opponentPositions);
+    const updatedRating = updateRating(currentRating, matchResults);
+    const newTier = rankTierFromMmr(updatedRating.r);
+    const prevTier = rankTierFromMmr(prev.rank.mmr);
+
     this.profile = {
       ...prev,
       xp: newXp,
       level: newLevel,
       coins: prev.coins + coinsGained,
+      rank: {
+        tier: newTier,
+        mmr: Math.round(updatedRating.r),
+      },
       stats: {
         ...prev.stats,
         wins: prev.stats.wins + (isWin ? 1 : 0),
@@ -140,6 +172,9 @@ export class InMemoryProfileRepository implements ProfileRepository {
       newLevel,
       prevLevel,
       newFastestLap,
+      mmrDelta: Math.round(updatedRating.r - prev.rank.mmr),
+      rankChanged: newTier !== prevTier,
+      newRankTier: newTier,
     };
   }
 }

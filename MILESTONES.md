@@ -137,9 +137,9 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 11 — Ranked System
-- [ ] MMR calculation (`shared/math/mmr.ts`, Glicko-2 per TDD §11) unit-tested in isolation
-- [ ] Rank tiers (Bronze→Master) computed from MMR and surfaced in UI
-- [ ] `MatchmakingService` queue skeleton supports skill-band filtering (even if the pool is small/simulated in testing)
+- [x] MMR calculation (`shared/math/mmr.ts`, Glicko-2 per TDD §11) unit-tested in isolation
+- [x] Rank tiers (Bronze→Master) computed from MMR and surfaced in UI
+- [x] `MatchmakingService` queue skeleton supports skill-band filtering (even if the pool is small/simulated in testing)
 
 **Exit criteria:** Completing ranked-flagged races updates MMR correctly per Glicko-2 math (verified against known test vectors) and rank tier display updates accordingly.
 

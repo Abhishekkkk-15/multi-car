@@ -19,6 +19,9 @@ export * from './ai/racingLine';
 
 export * from './repository/ProfileRepository';
 
+export * from './math/mmr';
+export * from './matchmaking/MatchmakingService';
+
 export * from './validation/checkpointOrder';
 
 export * from './net/messages';
