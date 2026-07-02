@@ -8,6 +8,7 @@ export * from './schemas/track.schema';
 export * from './schemas/profile.schema';
 
 export * from './rules/RuleSet';
+export * from './rules/ClassicRaceRuleSet';
 export * from './rules/modeRegistry';
 
 export * from './validation/checkpointOrder';

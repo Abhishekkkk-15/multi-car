@@ -1,4 +1,5 @@
 import type { RuleSet } from './RuleSet';
+import { ClassicRaceRuleSet } from './ClassicRaceRuleSet';
 
 export type RuleSetFactory = () => RuleSet;
 
@@ -29,3 +30,6 @@ export function listRegisteredModes(): string[] {
 export function clearRuleSetRegistryForTests(): void {
   registry.clear();
 }
+
+// Built-in modes registered at module load — avoids requiring explicit startup calls.
+registerRuleSet('classic', () => new ClassicRaceRuleSet());

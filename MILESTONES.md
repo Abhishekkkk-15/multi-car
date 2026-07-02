@@ -81,11 +81,11 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 6 — Race Gameplay Loop
-- [ ] `RuleSet` interface implemented in `shared` per TDD §8
-- [ ] `ClassicRaceRuleSet` implemented (laps, standings, win condition)
-- [ ] Full race flow: grid start → countdown → race → finish → results screen, single-instance (no network yet)
-- [ ] HUD wired to real race state (Speedometer, Nitro meter, Minimap, Position, Lap counter, Race timer) — no placeholder HUD values
-- [ ] Mode registry scaffolded (even if only Classic is registered yet) proving the "add a mode = add a RuleSet" claim structurally
+- [x] `RuleSet` interface implemented in `shared` per TDD §8
+- [x] `ClassicRaceRuleSet` implemented (laps, standings, win condition)
+- [x] Full race flow: grid start → countdown → race → finish → results screen, single-instance (no network yet)
+- [x] HUD wired to real race state (Speedometer, Nitro meter, Minimap, Position, Lap counter, Race timer) — no placeholder HUD values
+- [x] Mode registry scaffolded (even if only Classic is registered yet) proving the "add a mode = add a RuleSet" claim structurally
 
 **Exit criteria:** A complete race — grid to results — is playable start to finish against the real City track and at least one real vehicle, with an accurate, fully-wired HUD.
 
