@@ -9,6 +9,10 @@ export * from './schemas/profile.schema';
 
 export * from './rules/RuleSet';
 export * from './rules/ClassicRaceRuleSet';
+export * from './rules/TimeTrialRuleSet';
+export * from './rules/KnockoutRuleSet';
+export * from './rules/NitroRushRuleSet';
+export * from './rules/TeamRaceRuleSet';
 export * from './rules/modeRegistry';
 
 export * from './content/vehicleRegistry';

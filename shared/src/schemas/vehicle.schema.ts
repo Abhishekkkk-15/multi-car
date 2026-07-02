@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { vec3Schema } from './primitives.schema';
 import { surfaceTypeSchema } from './surface.schema';
 
-export const vehicleClassSchema = z.enum(['sports', 'muscle', 'super', 'hyper']);
+export const vehicleClassSchema = z.enum(['sports', 'muscle', 'super', 'hyper', 'offroad']);
 export type VehicleClass = z.infer<typeof vehicleClassSchema>;
 
 export const vehicleUnlockSchema = z.object({

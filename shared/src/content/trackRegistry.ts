@@ -81,8 +81,79 @@ const CITY_CIRCUIT_01: TrackDefinition = {
   ],
 };
 
+// ── Additional tracks — share city_circuit_01 route graph; differ in physics/art ──
+
+const DESERT_CANYON_01: TrackDefinition = {
+  id: 'desert_canyon_01',
+  displayName: 'Desert Canyon',
+  biome: 'desert',
+  sceneAssetPath: '/assets/tracks/desert_canyon_01/scene.glb',
+  hdriPath: '/assets/hdri/desert_noon.hdr',
+  routeGraph: CITY_CIRCUIT_01.routeGraph,
+  checkpoints: CITY_CIRCUIT_01.checkpoints,
+  startGrid: CITY_CIRCUIT_01.startGrid,
+  boundaries: CITY_CIRCUIT_01.boundaries,
+  sectors: CITY_CIRCUIT_01.sectors.map((s) => ({ ...s, propBundlePath: s.propBundlePath.replace('city_circuit_01', 'desert_canyon_01') })),
+  surfaceZones: CITY_CIRCUIT_01.surfaceZones.map((z) => ({
+    ...z,
+    surface: z.surface === 'grass' ? 'sand' : z.surface,
+  })),
+};
+
+const SNOW_PEAK_01: TrackDefinition = {
+  id: 'snow_peak_01',
+  displayName: 'Snow Peak',
+  biome: 'snow',
+  sceneAssetPath: '/assets/tracks/snow_peak_01/scene.glb',
+  hdriPath: '/assets/hdri/arctic_overcast.hdr',
+  routeGraph: CITY_CIRCUIT_01.routeGraph,
+  checkpoints: CITY_CIRCUIT_01.checkpoints,
+  startGrid: CITY_CIRCUIT_01.startGrid,
+  boundaries: CITY_CIRCUIT_01.boundaries,
+  sectors: CITY_CIRCUIT_01.sectors.map((s) => ({ ...s, propBundlePath: s.propBundlePath.replace('city_circuit_01', 'snow_peak_01') })),
+  surfaceZones: CITY_CIRCUIT_01.surfaceZones.map((z) => ({
+    ...z,
+    surface: z.surface === 'grass' ? 'snow' : z.surface === 'asphalt' ? 'ice' : z.surface,
+  })),
+};
+
+const MOUNTAIN_RIDGE_01: TrackDefinition = {
+  id: 'mountain_ridge_01',
+  displayName: 'Mountain Ridge',
+  biome: 'mountain',
+  sceneAssetPath: '/assets/tracks/mountain_ridge_01/scene.glb',
+  hdriPath: '/assets/hdri/mountain_clear.hdr',
+  routeGraph: CITY_CIRCUIT_01.routeGraph,
+  checkpoints: CITY_CIRCUIT_01.checkpoints,
+  startGrid: CITY_CIRCUIT_01.startGrid,
+  boundaries: CITY_CIRCUIT_01.boundaries,
+  sectors: CITY_CIRCUIT_01.sectors.map((s) => ({ ...s, propBundlePath: s.propBundlePath.replace('city_circuit_01', 'mountain_ridge_01') })),
+  surfaceZones: CITY_CIRCUIT_01.surfaceZones.map((z) => ({
+    ...z,
+    surface: z.surface === 'grass' ? 'dirt' : z.surface,
+  })),
+};
+
+const NIGHT_CITY_02: TrackDefinition = {
+  id: 'night_city_02',
+  displayName: 'Night City',
+  biome: 'city',
+  sceneAssetPath: '/assets/tracks/night_city_02/scene.glb',
+  hdriPath: '/assets/hdri/night_neon.hdr',
+  routeGraph: CITY_CIRCUIT_01.routeGraph,
+  checkpoints: CITY_CIRCUIT_01.checkpoints,
+  startGrid: CITY_CIRCUIT_01.startGrid,
+  boundaries: CITY_CIRCUIT_01.boundaries,
+  sectors: CITY_CIRCUIT_01.sectors.map((s) => ({ ...s, propBundlePath: s.propBundlePath.replace('city_circuit_01', 'night_city_02') })),
+  surfaceZones: CITY_CIRCUIT_01.surfaceZones,
+};
+
 const REGISTRY: Record<string, TrackDefinition> = {
   city_circuit_01: CITY_CIRCUIT_01,
+  desert_canyon_01: DESERT_CANYON_01,
+  snow_peak_01: SNOW_PEAK_01,
+  mountain_ridge_01: MOUNTAIN_RIDGE_01,
+  night_city_02: NIGHT_CITY_02,
 };
 
 export function getTrackDefinition(id: string): TrackDefinition {

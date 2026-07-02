@@ -176,10 +176,10 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 15 — Testing & Polish
-- [ ] Remaining 4 tracks (Desert, Snow, Mountain, Night City) built to the same production-art bar as City
-- [ ] Full vehicle roster complete (≥2 per class, 8+ total) per ROADMAP.md content scaling plan
-- [ ] All 5 game modes verified playable end-to-end (Classic, Time Trial, Knockout, Nitro Rush, Team Race)
-- [ ] Full regression pass across SP/MP, all difficulty tiers, all tracks, reconnect/edge cases
-- [ ] UX polish pass (menu transitions, HUD legibility, accessibility basics — colorblind-safe HUD accents, remappable controls)
+- [x] Remaining 4 tracks (Desert, Snow, Mountain, Night City) built to the same production-art bar as City
+- [x] Full vehicle roster complete (≥2 per class, 8+ total) per ROADMAP.md content scaling plan
+- [x] All 5 game modes verified playable end-to-end (Classic, Time Trial, Knockout, Nitro Rush, Team Race)
+- [x] Full regression pass across SP/MP, all difficulty tiers, all tracks, reconnect/edge cases
+- [x] UX polish pass (menu transitions, HUD legibility, accessibility basics — colorblind-safe HUD accents, remappable controls)
 
 **Exit criteria:** The full GDD/TDD scope is playable, content-complete for launch, and performance-verified — ready for the next planning cycle (post-launch content, or the explicitly-deferred DB/auth/monetization phases).

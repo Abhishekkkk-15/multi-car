@@ -42,6 +42,7 @@ import { BotFleet, type BotState } from './ai/BotFleet';
 import { BotVehicleRig } from './ai/BotVehicleRig';
 import { useAudioInit, useAudioManager } from './audio/useAudio';
 import { AudioSettingsPanel } from './audio/AudioSettingsPanel';
+import { ControlsSettingsPanel } from './input/ControlsSettingsPanel';
 
 const CAMERA_MODES: CameraMode[] = ['chase', 'hood', 'bumper', 'cinematic'];
 const WEATHER_MODES: WeatherType[] = ['clear', 'rain', 'snow'];
@@ -268,7 +269,8 @@ function TrackScene({
         hudRefs.driftRef.current.style.opacity = simState.isDrifting ? '1' : '0';
       }
       if (hudRefs.surfaceRef.current) {
-        hudRefs.surfaceRef.current.textContent = simState.isOnRoad ? 'ASPHALT' : 'GRASS (OFF-ROAD)';
+        // Colorblind-safe: shape indicator (■/▲) + text, not color alone
+        hudRefs.surfaceRef.current.textContent = simState.isOnRoad ? '■ ASPHALT' : '▲ OFF-ROAD';
         hudRefs.surfaceRef.current.style.color = simState.isOnRoad ? '#57cc99' : '#e76f51';
       }
       if (hudRefs.timerRef.current) {
@@ -526,6 +528,7 @@ export default function App() {
   const [showProfile, setShowProfile] = useState(false);
   const [showAudioSettings, setShowAudioSettings] = useState(false);
   const [showPerfBudget, setShowPerfBudget] = useState(false);
+  const [showControlsSettings, setShowControlsSettings] = useState(false);
   const raceStartTimeRef = useRef<number | null>(null);
 
   useAudioInit();
@@ -545,6 +548,7 @@ export default function App() {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'p' || e.key === 'P') setShowProfile((v) => !v);
       if (e.key === 'm' || e.key === 'M') setShowAudioSettings((v) => !v);
+      if (e.key === 'k' || e.key === 'K') setShowControlsSettings((v) => !v);
       if (e.key === 'F7') setShowPerfBudget((v) => !v);
     };
     window.addEventListener('keydown', handler);
@@ -739,6 +743,9 @@ export default function App() {
 
       {/* Audio settings (M key) */}
       {showAudioSettings && <AudioSettingsPanel onClose={() => setShowAudioSettings(false)} />}
+
+      {/* Controls settings (K key) */}
+      {showControlsSettings && <ControlsSettingsPanel onClose={() => setShowControlsSettings(false)} />}
 
       {/* XP award toast after race finish */}
       {xpDelta && !showProfile && (

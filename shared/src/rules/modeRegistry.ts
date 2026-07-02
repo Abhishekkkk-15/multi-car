@@ -1,5 +1,9 @@
 import type { RuleSet } from './RuleSet';
 import { ClassicRaceRuleSet } from './ClassicRaceRuleSet';
+import { TimeTrialRuleSet } from './TimeTrialRuleSet';
+import { KnockoutRuleSet } from './KnockoutRuleSet';
+import { NitroRushRuleSet } from './NitroRushRuleSet';
+import { TeamRaceRuleSet } from './TeamRaceRuleSet';
 
 export type RuleSetFactory = () => RuleSet;
 
@@ -32,4 +36,8 @@ export function clearRuleSetRegistryForTests(): void {
 }
 
 // Built-in modes registered at module load — avoids requiring explicit startup calls.
-registerRuleSet('classic', () => new ClassicRaceRuleSet());
+registerRuleSet('classic',    () => new ClassicRaceRuleSet());
+registerRuleSet('time_trial', () => new TimeTrialRuleSet());
+registerRuleSet('knockout',   () => new KnockoutRuleSet());
+registerRuleSet('nitro_rush', () => new NitroRushRuleSet());
+registerRuleSet('team_race',  () => new TeamRaceRuleSet());
