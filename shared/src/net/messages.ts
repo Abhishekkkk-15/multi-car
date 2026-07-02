@@ -15,10 +15,25 @@ export interface ClientInputMessage {
   nitro: boolean;
 }
 
-/** Sent server -> client so the client can discard acknowledged predicted inputs. */
+/** Sent server -> client so the client can reconcile predicted position with authority. */
 export interface ServerReconciliationAck {
   lastProcessedSequence: number;
   serverTimestampMs: number;
+  // Authoritative position/rotation for client-side reconciliation
+  x: number;
+  y: number;
+  z: number;
+  qx: number;
+  qy: number;
+  qz: number;
+  qw: number;
+}
+
+/** Sent client -> server when client's CheckpointSystem detects a crossing. Server validates. */
+export interface ClientCheckpointMessage {
+  checkpointId: string;
+  lastCheckpointOrderIndex: number;
+  lapsCompleted: number;
 }
 
 export interface RoomCreateOptions {

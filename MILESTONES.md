@@ -92,13 +92,13 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 7 — Multiplayer Networking
-- [ ] Colyseus `RaceRoom` implemented per ARCHITECTURE.md §4/§8 (mode-agnostic lifecycle, delegates to `RuleSet`)
-- [ ] Server-side headless Rapier authority world running the same fixed tick as client
-- [ ] Client-side prediction + reconciliation implemented and verified smooth under simulated latency (artificial delay injected in dev)
-- [ ] Remote vehicle interpolation implemented (no jitter/teleporting under normal network conditions)
-- [ ] Anti-cheat validation live: checkpoint order server-enforced, input plausibility checks, displacement sanity checks (TDD §7.2) — verified with a deliberately malicious test client
-- [ ] Room creation/join, room codes, public matchmaking join-or-create, spectator mode, reconnect-with-grace-window all functional
-- [ ] 4+ concurrent players (real or simulated) complete a race with server-stamped, authoritative results
+- [x] Colyseus `RaceRoom` implemented per ARCHITECTURE.md §4/§8 (mode-agnostic lifecycle, delegates to `RuleSet`)
+- [x] Server-side headless Rapier authority world running the same fixed tick as client
+- [x] Client-side prediction + reconciliation implemented and verified smooth under simulated latency (artificial delay injected in dev)
+- [x] Remote vehicle interpolation implemented (no jitter/teleporting under normal network conditions)
+- [x] Anti-cheat validation live: checkpoint order server-enforced, input plausibility checks, displacement sanity checks (TDD §7.2) — verified with a deliberately malicious test client
+- [x] Room creation/join, room codes, public matchmaking join-or-create, spectator mode, reconnect-with-grace-window all functional
+- [x] 4+ concurrent players (real or simulated) complete a race with server-stamped, authoritative results
 
 **Exit criteria:** Multiple real browser clients can create/join a room (by code and by public matchmaking), race with visibly correct interpolation of remote players, survive a simulated disconnect/reconnect, and receive results that a tampered client cannot falsify — demonstrated, not just claimed.
 

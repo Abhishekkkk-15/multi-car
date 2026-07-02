@@ -14,6 +14,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 
 import { CameraRig, type CameraMode } from './scene/vehicle/CameraRig';
 import { VehicleRig } from './scene/vehicle/VehicleRig';
+import { RemoteVehicleRig } from './scene/vehicle/RemoteVehicleRig';
 import { EnvironmentLighting } from './scene/environment/EnvironmentLighting';
 import { GarageStudioLighting } from './scene/environment/GarageStudioLighting';
 import { CityTrackRenderer } from './scene/track/CityTrackRenderer';
@@ -23,7 +24,9 @@ import { PostProcessingStack } from './scene/effects/PostProcessingStack';
 import { listVehicleDefinitions, getVehicleDefinition } from './content/vehicles/manifest';
 import { getTrackDefinition } from './content/tracks/manifest';
 import { RaceManager, formatRaceTime, type RacePhase, type RaceManagerState } from './race/RaceManager';
-import type { ClientInputMessage } from '@multi-car/shared';
+import { useNetwork } from './net/useNetwork';
+import type { RemotePlayerState } from './net/NetworkClient';
+import type { ClientInputMessage, ServerReconciliationAck } from '@multi-car/shared';
 
 import { KeyboardControls } from './input/KeyboardControls';
 import { PredictionWorld } from './sim/PredictionWorld';
@@ -34,6 +37,9 @@ const VEHICLE_IDS = listVehicleDefinitions().map((v) => v.id);
 const CITY_TRACK = getTrackDefinition('city_circuit_01');
 const TOTAL_LAPS = 3;
 const PLAYER_ID = 'player';
+
+/** If server and predicted positions differ more than this (m), snap to server. */
+const RECONCILIATION_SNAP_THRESHOLD = 3.0;
 
 const BLOCKED_INPUT: ClientInputMessage = {
   sequence: 0,
@@ -92,6 +98,10 @@ interface TrackSceneProps {
   hudRefs: HudRefs;
   onCheckpoint: (ev: CheckpointEvent) => void;
   onRacePhaseChange: (state: RaceManagerState) => void;
+  remoteVehicles: RemotePlayerState[];
+  networkClientRef: React.RefObject<import('./net/NetworkClient').NetworkClient | null>;
+  inputSeqRef: React.RefObject<number>;
+  pendingAck: ServerReconciliationAck | null;
 }
 
 function TrackScene({
@@ -102,42 +112,77 @@ function TrackScene({
   hudRefs,
   onCheckpoint,
   onRacePhaseChange,
+  remoteVehicles,
+  networkClientRef,
+  inputSeqRef,
+  pendingAck,
 }: TrackSceneProps) {
   const targetRef = useRef<THREE.Object3D>(null);
-
   const vehicleDef = useMemo(() => getVehicleDefinition(vehicleId), [vehicleId]);
 
   const raceManagerRef = useRef<RaceManager | null>(null);
   const prevRacePhaseRef = useRef<RacePhase>('lobby');
-  // Null signals "needs re-init" — safe because we only write in effects/callbacks.
+
   useEffect(() => {
     raceManagerRef.current = null;
     prevRacePhaseRef.current = 'lobby';
   }, [vehicleDef]);
 
+  // Process pending reconciliation ack from server
+  useEffect(() => {
+    if (!pendingAck || !predictionWorld.vehicleBody?.isValid()) return;
+    const body = predictionWorld.vehicleBody;
+    const pos = body.translation();
+    const dx = pos.x - pendingAck.x;
+    const dz = pos.z - pendingAck.z;
+    const dist = Math.sqrt(dx * dx + dz * dz);
+    if (dist > RECONCILIATION_SNAP_THRESHOLD) {
+      body.setTranslation({ x: pendingAck.x, y: pendingAck.y, z: pendingAck.z }, true);
+      body.setRotation({ x: pendingAck.qx, y: pendingAck.qy, z: pendingAck.qz, w: pendingAck.qw }, true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    }
+  }, [pendingAck, predictionWorld]);
+
   const handleCheckpoint = useCallback(
     (ev: CheckpointEvent) => {
       raceManagerRef.current?.onCheckpoint(ev, PLAYER_ID);
+      // Report to server for anti-cheat validation
+      networkClientRef.current?.sendCheckpoint({
+        checkpointId: ev.checkpoint.id,
+        lastCheckpointOrderIndex: ev.progress.lastCheckpointOrderIndex,
+        lapsCompleted: ev.progress.lapsCompleted,
+      });
       onCheckpoint(ev);
     },
-    [onCheckpoint],
+    [onCheckpoint, networkClientRef],
   );
 
   useFrame((_state, dt) => {
     try {
-      // Lazy init / re-init after vehicle change
       if (!raceManagerRef.current) {
         raceManagerRef.current = new RaceManager(CITY_TRACK, vehicleDef, PLAYER_ID, TOTAL_LAPS);
       }
       const raceManager = raceManagerRef.current;
-      const isBlocked = raceManager?.isInputBlocked ?? true;
-      const input = isBlocked ? BLOCKED_INPUT : keyboard.getInput();
+      const isBlocked = raceManager.isInputBlocked;
+      const rawInput = isBlocked ? BLOCKED_INPUT : keyboard.getInput();
+
+      const input: ClientInputMessage = {
+        ...rawInput,
+        sequence: inputSeqRef.current++,
+        clientTimestampMs: Date.now(),
+      };
 
       if (!isBlocked && keyboard.isResetRequested()) {
         predictionWorld.resetVehicle();
       }
 
       predictionWorld.update(input, Math.min(dt, 0.1));
+
+      // Send input to server (if online)
+      if (!isBlocked) {
+        networkClientRef.current?.sendInput(input);
+      }
 
       const body = predictionWorld.vehicleBody;
       if (!body || !body.isValid()) return;
@@ -151,8 +196,8 @@ function TrackScene({
       }
 
       // Race manager tick
-      const raceState = raceManager?.tick(dt * 1000);
-      if (raceState && raceState.phase !== prevRacePhaseRef.current) {
+      const raceState = raceManager.tick(dt * 1000);
+      if (raceState.phase !== prevRacePhaseRef.current) {
         prevRacePhaseRef.current = raceState.phase;
         onRacePhaseChange(raceState);
       }
@@ -182,7 +227,7 @@ function TrackScene({
         hudRefs.surfaceRef.current.textContent = simState.isOnRoad ? 'ASPHALT' : 'GRASS (OFF-ROAD)';
         hudRefs.surfaceRef.current.style.color = simState.isOnRoad ? '#57cc99' : '#e76f51';
       }
-      if (hudRefs.timerRef.current && raceState) {
+      if (hudRefs.timerRef.current) {
         hudRefs.timerRef.current.textContent = formatRaceTime(raceState.elapsedMs);
       }
     } catch {
@@ -202,6 +247,10 @@ function TrackScene({
         vehicleRef={targetRef as RefObject<THREE.Object3D | null>}
         onCheckpoint={handleCheckpoint}
       />
+      {/* Remote (networked) players */}
+      {remoteVehicles.map((rv) => (
+        <RemoteVehicleRig key={rv.sessionId} state={rv} />
+      ))}
       <CameraRig targetRef={targetRef} mode={cameraMode} />
     </>
   );
@@ -216,7 +265,6 @@ const pedestalMaterial = new THREE.MeshStandardMaterial({
 
 function GarageScene({ vehicleId }: { vehicleId: string }) {
   const targetRef = useRef<THREE.Object3D>(null);
-
   return (
     <>
       <mesh geometry={pedestalGeometry} material={pedestalMaterial} position={[0, -0.1, 0]} receiveShadow />
@@ -237,17 +285,15 @@ interface SceneProps {
   hudRefs: HudRefs;
   onCheckpoint: (ev: CheckpointEvent) => void;
   onRacePhaseChange: (state: RaceManagerState) => void;
+  remoteVehicles: RemotePlayerState[];
+  networkClientRef: React.RefObject<import('./net/NetworkClient').NetworkClient | null>;
+  inputSeqRef: React.RefObject<number>;
+  pendingAck: ServerReconciliationAck | null;
 }
 
 function Scene({
-  cameraMode,
-  vehicleId,
-  viewMode,
-  predictionWorld,
-  keyboard,
-  hudRefs,
-  onCheckpoint,
-  onRacePhaseChange,
+  cameraMode, vehicleId, viewMode, predictionWorld, keyboard, hudRefs,
+  onCheckpoint, onRacePhaseChange, remoteVehicles, networkClientRef, inputSeqRef, pendingAck,
 }: SceneProps) {
   return (
     <>
@@ -263,6 +309,10 @@ function Scene({
           hudRefs={hudRefs}
           onCheckpoint={onCheckpoint}
           onRacePhaseChange={onRacePhaseChange}
+          remoteVehicles={remoteVehicles}
+          networkClientRef={networkClientRef}
+          inputSeqRef={inputSeqRef}
+          pendingAck={pendingAck}
         />
       ) : (
         <GarageScene vehicleId={vehicleId} />
@@ -276,50 +326,12 @@ function Scene({
 
 function LobbyOverlay({ vehicleName }: { vehicleName: string }) {
   return (
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        pointerEvents: 'none',
-        background: 'rgba(0,0,0,0.55)',
-      }}
-    >
-      <div
-        style={{
-          fontSize: 11,
-          fontWeight: 700,
-          letterSpacing: 4,
-          color: 'rgba(255,255,255,0.5)',
-          marginBottom: 12,
-        }}
-      >
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', background: 'rgba(0,0,0,0.55)' }}>
+      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 4, color: 'rgba(255,255,255,0.5)', marginBottom: 12 }}>
         {vehicleName.toUpperCase()} · {TOTAL_LAPS} LAPS · CITY CIRCUIT
       </div>
-      <div
-        style={{
-          fontSize: 52,
-          fontWeight: 900,
-          letterSpacing: 8,
-          color: '#ffffff',
-          textShadow: '0 0 40px rgba(0,240,255,0.6)',
-        }}
-      >
+      <div style={{ fontSize: 52, fontWeight: 900, letterSpacing: 8, color: '#ffffff', textShadow: '0 0 40px rgba(0,240,255,0.6)' }}>
         GET READY
-      </div>
-      <div
-        style={{
-          marginTop: 24,
-          fontSize: 13,
-          fontWeight: 600,
-          letterSpacing: 2,
-          color: 'rgba(255,255,255,0.35)',
-        }}
-      >
-        WAITING FOR START SIGNAL...
       </div>
     </div>
   );
@@ -330,34 +342,11 @@ function CountdownOverlay() {
   useEffect(() => {
     const id1 = setTimeout(() => setStep(2), 1000);
     const id2 = setTimeout(() => setStep(1), 2000);
-    return () => {
-      clearTimeout(id1);
-      clearTimeout(id2);
-    };
+    return () => { clearTimeout(id1); clearTimeout(id2); };
   }, []);
-
   return (
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        pointerEvents: 'none',
-      }}
-    >
-      <div
-        key={step}
-        style={{
-          fontSize: 160,
-          fontWeight: 900,
-          color: step === 1 ? '#ff3300' : step === 2 ? '#ff9900' : '#00f0ff',
-          textShadow: `0 0 80px currentColor`,
-          animation: 'countdown-pop 0.9s ease-out forwards',
-          lineHeight: 1,
-        }}
-      >
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+      <div key={step} style={{ fontSize: 160, fontWeight: 900, color: step === 1 ? '#ff3300' : step === 2 ? '#ff9900' : '#00f0ff', textShadow: '0 0 80px currentColor', animation: 'countdown-pop 0.9s ease-out forwards', lineHeight: 1 }}>
         {step}
       </div>
     </div>
@@ -366,119 +355,72 @@ function CountdownOverlay() {
 
 function GoOverlay() {
   return (
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        pointerEvents: 'none',
-      }}
-    >
-      <div
-        style={{
-          fontSize: 120,
-          fontWeight: 900,
-          color: '#00ff88',
-          textShadow: '0 0 80px #00ff88',
-          animation: 'go-flash 0.9s ease-out forwards',
-          lineHeight: 1,
-        }}
-      >
-        GO!
-      </div>
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+      <div style={{ fontSize: 120, fontWeight: 900, color: '#00ff88', textShadow: '0 0 80px #00ff88', animation: 'go-flash 0.9s ease-out forwards', lineHeight: 1 }}>GO!</div>
     </div>
   );
 }
 
-function ResultsOverlay({
-  elapsedMs,
-  onRestart,
-}: {
-  elapsedMs: number;
-  onRestart: () => void;
-}) {
+function ResultsOverlay({ elapsedMs, onRestart }: { elapsedMs: number; onRestart: () => void }) {
   return (
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'rgba(0,0,0,0.75)',
-        pointerEvents: 'auto',
-      }}
-    >
-      <div
-        style={{
-          fontSize: 11,
-          fontWeight: 700,
-          letterSpacing: 5,
-          color: '#00f0ff',
-          marginBottom: 8,
-        }}
-      >
-        RACE COMPLETE
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.75)', pointerEvents: 'auto' }}>
+      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 5, color: '#00f0ff', marginBottom: 8 }}>RACE COMPLETE</div>
+      <div style={{ fontSize: 64, fontWeight: 900, letterSpacing: 6, color: '#ffffff', textShadow: '0 0 40px rgba(0,240,255,0.5)', marginBottom: 16 }}>FINISHED!</div>
+      <div style={{ padding: '20px 40px', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(0,240,255,0.2)', marginBottom: 32, textAlign: 'center' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 3, color: 'rgba(255,255,255,0.4)' }}>RACE TIME</div>
+        <div style={{ fontSize: 44, fontWeight: 900, color: '#00f0ff', fontVariantNumeric: 'tabular-nums' }}>{formatRaceTime(elapsedMs)}</div>
+        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 4 }}>{TOTAL_LAPS} LAPS · CITY CIRCUIT</div>
       </div>
-      <div
-        style={{
-          fontSize: 64,
-          fontWeight: 900,
-          letterSpacing: 6,
-          color: '#ffffff',
-          textShadow: '0 0 40px rgba(0,240,255,0.5)',
-          marginBottom: 16,
-        }}
-      >
-        FINISHED!
-      </div>
+      <button onClick={onRestart} style={{ padding: '12px 32px', fontSize: 13, fontWeight: 800, letterSpacing: 3, color: '#000', background: '#00f0ff', border: 'none', cursor: 'pointer', textTransform: 'uppercase' }}>
+        RACE AGAIN
+      </button>
+    </div>
+  );
+}
 
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 6,
-          padding: '20px 40px',
-          background: 'rgba(0,0,0,0.5)',
-          border: '1px solid rgba(0,240,255,0.2)',
-          marginBottom: 32,
-        }}
-      >
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 3, color: 'rgba(255,255,255,0.4)' }}>
-          RACE TIME
-        </div>
-        <div style={{ fontSize: 44, fontWeight: 900, color: '#00f0ff', fontVariantNumeric: 'tabular-nums' }}>
-          {formatRaceTime(elapsedMs)}
-        </div>
-        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 4 }}>
-          {TOTAL_LAPS} LAPS · CITY CIRCUIT
-        </div>
-      </div>
+// ─── Network Panel ────────────────────────────────────────────────────────────
 
-      <div
-        style={{ display: 'flex', gap: 16 }}
-      >
-        <button
-          onClick={onRestart}
-          style={{
-            padding: '12px 32px',
-            fontSize: 13,
-            fontWeight: 800,
-            letterSpacing: 3,
-            color: '#000',
-            background: '#00f0ff',
-            border: 'none',
-            cursor: 'pointer',
-            textTransform: 'uppercase',
-          }}
-        >
-          RACE AGAIN
-        </button>
+interface NetworkPanelProps {
+  mode: string;
+  roomId: string;
+  error: string;
+  vehicleId: string;
+  onJoinOrCreate: (vehicleId: string, name: string) => void;
+  onJoinById: (id: string, vehicleId: string, name: string) => void;
+  onDisconnect: () => void;
+}
+
+function NetworkPanel({ mode, roomId, error, vehicleId, onJoinOrCreate, onJoinById, onDisconnect }: NetworkPanelProps) {
+  const [codeInput, setCodeInput] = useState('');
+  const [displayName] = useState(() => `Driver${Math.floor(Math.random() * 1000)}`);
+
+  if (mode === 'online') {
+    return (
+      <div className="hud-panel" style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 11, fontWeight: 700 }}>
+        <span style={{ color: '#00ff88' }}>● ONLINE</span>
+        <span style={{ color: 'rgba(255,255,255,0.5)', letterSpacing: 2 }}>ROOM: {roomId}</span>
+        <button onClick={onDisconnect} style={{ background: 'rgba(255,0,0,0.3)', border: '1px solid #ff4444', color: '#ff4444', padding: '3px 8px', cursor: 'pointer', fontSize: 10, fontWeight: 800 }}>DISCONNECT</button>
       </div>
+    );
+  }
+
+  return (
+    <div className="hud-panel" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      <span style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.5)' }}>
+        {mode === 'connecting' ? '● CONNECTING...' : mode === 'error' ? `⚠ ${error}` : '○ OFFLINE'}
+      </span>
+      {mode !== 'connecting' && (
+        <>
+          <button onClick={() => onJoinOrCreate(vehicleId, displayName)} style={{ background: 'rgba(0,240,255,0.15)', border: '1px solid rgba(0,240,255,0.4)', color: '#00f0ff', padding: '4px 10px', cursor: 'pointer', fontSize: 10, fontWeight: 800 }}>
+            QUICK JOIN
+          </button>
+          <input value={codeInput} onChange={(e) => setCodeInput(e.target.value.toUpperCase())} placeholder="ROOM CODE" maxLength={8}
+            style={{ width: 80, background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', padding: '4px 6px', fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase' }} />
+          <button onClick={() => codeInput && onJoinById(codeInput, vehicleId, displayName)} style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', padding: '4px 8px', cursor: 'pointer', fontSize: 10, fontWeight: 700 }}>
+            JOIN
+          </button>
+        </>
+      )}
     </div>
   );
 }
@@ -494,11 +436,29 @@ export default function App() {
   const [racePhase, setRacePhase] = useState<RacePhase>('lobby');
   const [showGo, setShowGo] = useState(false);
   const [raceElapsedMs, setRaceElapsedMs] = useState(0);
-  const [raceKey, setRaceKey] = useState(0); // bump to restart race
+  const [raceKey, setRaceKey] = useState(0);
+  const [pendingAck, setPendingAck] = useState<ServerReconciliationAck | null>(null);
+
+  const inputSeqRef = useRef(0);
 
   const cameraMode = useCameraModeCycle();
   const vehicleId = useKeyCycle('v', VEHICLE_IDS);
   const viewMode = useKeyCycle('g', VIEW_MODES);
+
+  const handleAck = useCallback((ack: ServerReconciliationAck) => {
+    setPendingAck(ack);
+  }, []);
+
+  const {
+    mode: netMode,
+    roomId,
+    error: netError,
+    remoteVehicles,
+    clientRef: networkClientRef,
+    joinOrCreate,
+    joinById,
+    disconnect,
+  } = useNetwork(handleAck);
 
   // HUD DOM refs
   const speedRef = useRef<HTMLSpanElement>(null);
@@ -512,18 +472,7 @@ export default function App() {
   const timerRef = useRef<HTMLSpanElement>(null);
   const positionRef = useRef<HTMLSpanElement>(null);
 
-  const hudRefs: HudRefs = {
-    speedRef,
-    gearRef,
-    rpmBarRef,
-    nitroBarRef,
-    driftRef,
-    surfaceRef,
-    lapRef,
-    cpRef,
-    timerRef,
-    positionRef,
-  };
+  const hudRefs: HudRefs = { speedRef, gearRef, rpmBarRef, nitroBarRef, driftRef, surfaceRef, lapRef, cpRef, timerRef, positionRef };
 
   useEffect(() => {
     RAPIER.init().then(() => setRapierReady(true));
@@ -540,13 +489,13 @@ export default function App() {
     return () => { pWorld.destroy(); setPredictionWorld(null); };
   }, [rapierReady, vehicleId, raceKey]);
 
-  // Reset race state whenever raceKey bumps
   useEffect(() => {
     setLapCount(0);
     setCpCount(0);
     setRacePhase('lobby');
     setShowGo(false);
     setRaceElapsedMs(0);
+    inputSeqRef.current = 0;
     if (timerRef.current) timerRef.current.textContent = '00:00.00';
   }, [raceKey]);
 
@@ -585,9 +534,7 @@ export default function App() {
       <div className="loading-overlay">
         <div className="loading-brand">MULTI-CAR</div>
         <div className="loading-spinner"></div>
-        <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', letterSpacing: 1.5 }}>
-          LOADING PHYSICS ENGINE...
-        </div>
+        <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', letterSpacing: 1.5 }}>LOADING PHYSICS ENGINE...</div>
       </div>
     );
   }
@@ -596,7 +543,6 @@ export default function App() {
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-      {/* Inline CSS for overlay animations */}
       <style>{`
         @keyframes countdown-pop {
           0% { opacity: 0; transform: scale(2); }
@@ -622,52 +568,54 @@ export default function App() {
           hudRefs={hudRefs}
           onCheckpoint={handleCheckpoint}
           onRacePhaseChange={handleRacePhaseChange}
+          remoteVehicles={remoteVehicles}
+          networkClientRef={networkClientRef}
+          inputSeqRef={inputSeqRef}
+          pendingAck={pendingAck}
         />
         <Stats />
       </Canvas>
 
-      {/* Race phase overlays — rendered outside Canvas */}
-      {viewMode === 'track' && racePhase === 'lobby' && (
-        <LobbyOverlay vehicleName={currentVehicleDef.displayName} />
-      )}
+      {/* Race phase overlays */}
+      {viewMode === 'track' && racePhase === 'lobby' && <LobbyOverlay vehicleName={currentVehicleDef.displayName} />}
       {viewMode === 'track' && racePhase === 'countdown' && <CountdownOverlay key={raceKey} />}
       {viewMode === 'track' && showGo && <GoOverlay />}
-      {viewMode === 'track' && racePhase === 'results' && (
-        <ResultsOverlay elapsedMs={raceElapsedMs} onRestart={handleRestart} />
-      )}
+      {viewMode === 'track' && racePhase === 'results' && <ResultsOverlay elapsedMs={raceElapsedMs} onRestart={handleRestart} />}
 
       {/* Main race HUD */}
       {viewMode === 'track' && racePhase === 'racing' && (
         <div className="hud-overlay">
-          {/* Top panel */}
           <div className="hud-header">
-            <div className="hud-panel" style={{ display: 'flex', flexDirection: 'column' }}>
+            <div className="hud-panel" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span className="hud-brand">CITY CIRCUIT</span>
               <span className="hud-instruction-badge">
                 VEHICLE: <strong style={{ color: '#ff007f' }}>{currentVehicleDef.displayName}</strong>
               </span>
+              <NetworkPanel
+                mode={netMode}
+                roomId={roomId}
+                error={netError}
+                vehicleId={vehicleId}
+                onJoinOrCreate={joinOrCreate}
+                onJoinById={joinById}
+                onDisconnect={disconnect}
+              />
             </div>
 
             <div className="hud-header-right">
-              {/* Race timer */}
               <div className="hud-panel" style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-                <span ref={timerRef} style={{ color: '#00f0ff', fontSize: 20, letterSpacing: 2 }}>
-                  00:00.00
-                </span>
+                <span ref={timerRef} style={{ color: '#00f0ff', fontSize: 20, letterSpacing: 2 }}>00:00.00</span>
               </div>
-
-              {/* Lap counter */}
               <div className="hud-panel" style={{ fontSize: 13, fontWeight: 700, textAlign: 'center' }}>
-                LAP&nbsp;
-                <span ref={lapRef} style={{ color: '#00f0ff', fontSize: 20 }}>
-                  {lapCount}
-                </span>
+                LAP&nbsp;<span ref={lapRef} style={{ color: '#00f0ff', fontSize: 20 }}>{lapCount}</span>
                 <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: 11 }}>/{TOTAL_LAPS}</span>
-                <span style={{ marginLeft: 10, color: 'rgba(255,255,255,0.4)', fontSize: 11 }}>
-                  CP {cpCount}/{CITY_TRACK.checkpoints.length}
-                </span>
+                <span style={{ marginLeft: 10, color: 'rgba(255,255,255,0.4)', fontSize: 11 }}>CP {cpCount}/{CITY_TRACK.checkpoints.length}</span>
               </div>
-
+              {remoteVehicles.length > 0 && (
+                <div className="hud-panel" style={{ fontSize: 11, fontWeight: 700, color: '#00ff88' }}>
+                  {remoteVehicles.length + 1} PLAYERS ONLINE
+                </div>
+              )}
               <div className="hud-panel" style={{ fontSize: 11, fontWeight: 700 }}>
                 CAMERA: <span style={{ color: '#00f0ff', textTransform: 'uppercase' }}>{cameraMode}</span>
               </div>
@@ -675,33 +623,13 @@ export default function App() {
             </div>
           </div>
 
-          {/* Checkpoint flash */}
-          <div
-            ref={cpRef}
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              transform: 'translate(-50%, -50%)',
-              fontSize: 32,
-              fontWeight: 900,
-              color: '#00f0ff',
-              letterSpacing: 4,
-              textShadow: '0 0 20px #00f0ff',
-              opacity: 0,
-              transition: 'opacity 0.15s',
-              pointerEvents: 'none',
-            }}
-          >
+          <div ref={cpRef} style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', fontSize: 32, fontWeight: 900, color: '#00f0ff', letterSpacing: 4, textShadow: '0 0 20px #00f0ff', opacity: 0, transition: 'opacity 0.15s', pointerEvents: 'none' }}>
             CHECKPOINT ✓
           </div>
 
-          {/* Bottom HUD */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', width: '100%' }}>
             <div className="hud-panel hud-left-panel">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <span className="hud-nitro-label">NITRO</span>
-              </div>
+              <span className="hud-nitro-label">NITRO</span>
               <div className="hud-bar-container">
                 <div ref={nitroBarRef} className="hud-bar-fill hud-nitro-fill" style={{ width: '100%' }} />
               </div>
@@ -710,7 +638,6 @@ export default function App() {
                 <span ref={surfaceRef} className="hud-surface-value">ASPHALT</span>
               </div>
             </div>
-
             <div className="hud-panel hud-speedometer-panel">
               <div className="hud-speed-row">
                 <div className="hud-speed-value-container">
@@ -730,18 +657,13 @@ export default function App() {
         </div>
       )}
 
-      {/* Controls helper — always visible */}
       {racePhase !== 'results' && (
         <div className="hud-controls-helper">
           <span><span className="hud-control-key">W</span>/<span className="hud-control-key">S</span> Drive</span>
           <span><span className="hud-control-key">A</span>/<span className="hud-control-key">D</span> Steer</span>
           <span><span className="hud-control-key">SPACE</span> Drift</span>
           <span><span className="hud-control-key">SHIFT</span> Nitro</span>
-          {viewMode === 'track' ? (
-            <span><span className="hud-control-key">R</span> Reset</span>
-          ) : (
-            <span style={{ color: '#ff9f1c', fontWeight: 800 }}>Turntable</span>
-          )}
+          {viewMode === 'track' ? <span><span className="hud-control-key">R</span> Reset</span> : <span style={{ color: '#ff9f1c', fontWeight: 800 }}>Turntable</span>}
           <span><span className="hud-control-key">V</span> Swap Car</span>
           <span><span className="hud-control-key">G</span> Garage</span>
           <span><span className="hud-control-key">C</span> Camera</span>

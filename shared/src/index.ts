@@ -11,6 +11,9 @@ export * from './rules/RuleSet';
 export * from './rules/ClassicRaceRuleSet';
 export * from './rules/modeRegistry';
 
+export * from './content/vehicleRegistry';
+export * from './content/trackRegistry';
+
 export * from './validation/checkpointOrder';
 
 export * from './net/messages';
