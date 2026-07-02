@@ -160,7 +160,7 @@ export class VehicleSimulation {
         undefined,
         undefined,
         this.body
-      ) as any;
+      ) as { toi: number; normal: { x: number; y: number; z: number } } | null;
 
       if (hit && hit.toi <= maxRayLength) {
         wheelsGroundedCount++;

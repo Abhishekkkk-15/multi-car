@@ -33,6 +33,11 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      // R3F's useFrame pattern requires imperative DOM ref mutations for HUD perf
+      // (zero React re-renders for 60Hz telemetry).  These v7 rules are too strict
+      // for this deliberately-chosen pattern — TDD §3 / ARCHITECTURE §3 render discipline.
+      'react-hooks/immutability': 'off',
+      'react-hooks/set-state-in-effect': 'off',
     },
   },
   // relax unused-vars for now on function args prefixed with _

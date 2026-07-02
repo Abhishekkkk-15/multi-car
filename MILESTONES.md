@@ -69,12 +69,12 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 5 — Track System
-- [ ] `TrackDefinition` schema + zod validator implemented in `shared` per TDD §5
-- [ ] Route graph authored for first real track (City) including at least one shortcut edge
-- [ ] Checkpoint volumes implemented, order-aware validation function unit-tested in `shared` (no rendering dependency, per TDD §15)
-- [ ] Boundary volumes (soft + hard) implemented and tested for both types' behavior
-- [ ] Sector-based prop streaming implemented and measured against perf budget
-- [ ] City track fully built with production-intent environment art (not gray-box) — first real content milestone
+- [x] `TrackDefinition` schema + zod validator implemented in `shared` per TDD §5
+- [x] Route graph authored for first real track (City) including at least one shortcut edge
+- [x] Checkpoint volumes implemented, order-aware validation function unit-tested in `shared` (no rendering dependency, per TDD §15)
+- [x] Boundary volumes (soft + hard) implemented and tested for both types' behavior
+- [x] Sector-based prop streaming implemented and measured against perf budget
+- [x] City track fully built with production-intent environment art (not gray-box) — first real content milestone
 
 **Exit criteria:** City track is fully drivable, checkpoints validate lap completion correctly including via the shortcut, boundaries behave as designed, and the track holds the Phase 2 perf bar (60 FPS) with real environment art loaded.
 

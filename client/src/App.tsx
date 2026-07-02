@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState, type RefObject } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Stats } from '@react-three/drei';
 import * as THREE from 'three';
@@ -8,31 +8,20 @@ import { CameraRig, type CameraMode } from './scene/vehicle/CameraRig';
 import { VehicleRig } from './scene/vehicle/VehicleRig';
 import { EnvironmentLighting } from './scene/environment/EnvironmentLighting';
 import { GarageStudioLighting } from './scene/environment/GarageStudioLighting';
-import {
-  GrayboxLoop,
-  grayboxSectors,
-  sectorPropPlacements,
-  type SectorPropPlacement,
-} from './scene/track/GrayboxLoop';
-import { SectorStreamer } from './scene/track/SectorStreamer';
-import { TestProp } from './scene/props/TestProp';
+import { CityTrackRenderer } from './scene/track/CityTrackRenderer';
+import { CheckpointSystem, type CheckpointEvent } from './scene/track/CheckpointSystem';
+import { TrackBoundaries } from './scene/track/TrackBoundaries';
 import { PostProcessingStack } from './scene/effects/PostProcessingStack';
 import { listVehicleDefinitions, getVehicleDefinition } from './content/vehicles/manifest';
+import { getTrackDefinition } from './content/tracks/manifest';
 
-// Physics & input imports
 import { KeyboardControls } from './input/KeyboardControls';
 import { PredictionWorld } from './sim/PredictionWorld';
 
 const CAMERA_MODES: CameraMode[] = ['chase', 'hood', 'bumper', 'cinematic'];
 const VIEW_MODES = ['track', 'garage'] as const;
 const VEHICLE_IDS = listVehicleDefinitions().map((v) => v.id);
-
-const propsBySector = new Map<string, SectorPropPlacement[]>();
-for (const placement of sectorPropPlacements) {
-  const list = propsBySector.get(placement.sectorId) ?? [];
-  list.push(placement);
-  propsBySector.set(placement.sectorId, list);
-}
+const CITY_TRACK = getTrackDefinition('city_circuit_01');
 
 function useCameraModeCycle(): CameraMode {
   const [mode, setMode] = useState<CameraMode>('chase');
@@ -60,41 +49,49 @@ function useKeyCycle<T extends string>(key: string, values: readonly T[]): T {
   return values[index]!;
 }
 
+interface HudRefs {
+  speedRef: RefObject<HTMLSpanElement | null>;
+  gearRef: RefObject<HTMLSpanElement | null>;
+  rpmBarRef: RefObject<HTMLDivElement | null>;
+  nitroBarRef: RefObject<HTMLDivElement | null>;
+  driftRef: RefObject<HTMLDivElement | null>;
+  surfaceRef: RefObject<HTMLSpanElement | null>;
+  lapRef: RefObject<HTMLSpanElement | null>;
+  cpRef: RefObject<HTMLDivElement | null>;
+}
+
 interface TrackSceneProps {
   vehicleId: string;
   cameraMode: CameraMode;
   predictionWorld: PredictionWorld;
   keyboard: KeyboardControls;
-  hudRefs: {
-    speedRef: RefObject<HTMLSpanElement | null>;
-    gearRef: RefObject<HTMLSpanElement | null>;
-    rpmBarRef: RefObject<HTMLDivElement | null>;
-    nitroBarRef: RefObject<HTMLDivElement | null>;
-    driftRef: RefObject<HTMLDivElement | null>;
-    surfaceRef: RefObject<HTMLSpanElement | null>;
-  };
+  hudRefs: HudRefs;
+  onCheckpoint: (ev: CheckpointEvent) => void;
 }
 
-function TrackScene({ vehicleId, cameraMode, predictionWorld, keyboard, hudRefs }: TrackSceneProps) {
+function TrackScene({
+  vehicleId,
+  cameraMode,
+  predictionWorld,
+  keyboard,
+  hudRefs,
+  onCheckpoint,
+}: TrackSceneProps) {
   const targetRef = useRef<THREE.Object3D>(null);
 
   useFrame((_state, dt) => {
     try {
-      // 1. Fetch input message
       const input = keyboard.getInput();
 
-      // 2. Reset car to track if 'R' key requested
       if (keyboard.isResetRequested()) {
         predictionWorld.resetVehicle();
       }
 
-      // 3. Step physics simulation using fixed accumulator
       predictionWorld.update(input, Math.min(dt, 0.1));
 
-      // 4. Update the visual group position/quaternion to track rigid body
       const body = predictionWorld.vehicleBody;
       if (!body || !body.isValid()) return;
-      
+
       const trans = body.translation();
       const rot = body.rotation();
 
@@ -103,7 +100,7 @@ function TrackScene({ vehicleId, cameraMode, predictionWorld, keyboard, hudRefs 
         targetRef.current.quaternion.set(rot.x, rot.y, rot.z, rot.w);
       }
 
-      // 5. Update HUD HTML overlay elements directly (60Hz DOM updates, 0% React re-render overhead)
+      // HUD direct DOM writes (0% React re-render overhead)
       const simState = predictionWorld.vehicleSim.getState();
       const refs = hudRefs;
 
@@ -114,15 +111,13 @@ function TrackScene({ vehicleId, cameraMode, predictionWorld, keyboard, hudRefs 
         refs.gearRef.current.textContent = `${simState.gear}`;
       }
       if (refs.rpmBarRef.current) {
-        const rpmPercent = Math.min(100, (simState.rpm / 7500) * 100);
-        refs.rpmBarRef.current.style.width = `${rpmPercent}%`;
-        // Warn at high RPM
+        const rpmPct = Math.min(100, (simState.rpm / 7500) * 100);
+        refs.rpmBarRef.current.style.width = `${rpmPct}%`;
         refs.rpmBarRef.current.style.backgroundColor = simState.rpm > 6500 ? '#ff0055' : '#00f0ff';
       }
       if (refs.nitroBarRef.current) {
-        const capacity = predictionWorld.vehicleSim.definition.nitro.capacity;
-        const nitroPercent = Math.min(100, (simState.nitroRemaining / capacity) * 100);
-        refs.nitroBarRef.current.style.width = `${nitroPercent}%`;
+        const cap = predictionWorld.vehicleSim.definition.nitro.capacity;
+        refs.nitroBarRef.current.style.width = `${Math.min(100, (simState.nitroRemaining / cap) * 100)}%`;
       }
       if (refs.driftRef.current) {
         refs.driftRef.current.style.opacity = simState.isDrifting ? '1' : '0';
@@ -131,33 +126,35 @@ function TrackScene({ vehicleId, cameraMode, predictionWorld, keyboard, hudRefs 
         refs.surfaceRef.current.textContent = simState.isOnRoad ? 'ASPHALT' : 'GRASS (OFF-ROAD)';
         refs.surfaceRef.current.style.color = simState.isOnRoad ? '#57cc99' : '#e76f51';
       }
-    } catch (e) {
-      // Ignored during physics cleanup transition
+    } catch {
+      // Ignore during physics cleanup transition
     }
   });
 
   return (
     <>
-      <GrayboxLoop />
+      <CityTrackRenderer />
+      <TrackBoundaries track={CITY_TRACK} physics={predictionWorld} />
       <group ref={targetRef}>
         <VehicleRig vehicleId={vehicleId} sim={predictionWorld.vehicleSim} />
       </group>
+      <CheckpointSystem
+        track={CITY_TRACK}
+        vehicleRef={targetRef as RefObject<THREE.Object3D | null>}
+        onCheckpoint={onCheckpoint}
+      />
       <CameraRig targetRef={targetRef} mode={cameraMode} />
-      <SectorStreamer sectors={grayboxSectors} activationRadius={40}>
-        {(sectorId) =>
-          (propsBySector.get(sectorId) ?? []).map((placement, i) => (
-            <TestProp key={i} position={placement.position} rotationY={placement.rotationY} />
-          ))
-        }
-      </SectorStreamer>
     </>
   );
 }
 
 const pedestalGeometry = new THREE.CylinderGeometry(3.2, 3.4, 0.2, 48);
-const pedestalMaterial = new THREE.MeshStandardMaterial({ color: '#1a1a1e', roughness: 0.4, metalness: 0.2 });
+const pedestalMaterial = new THREE.MeshStandardMaterial({
+  color: '#1a1a1e',
+  roughness: 0.4,
+  metalness: 0.2,
+});
 
-/** Garage-preview-style turntable (MILESTONES.md Phase 3) — reuses CameraRig's cinematic orbit strategy. */
 function GarageScene({ vehicleId }: { vehicleId: string }) {
   const targetRef = useRef<THREE.Object3D>(null);
 
@@ -178,10 +175,11 @@ interface SceneProps {
   viewMode: 'track' | 'garage';
   predictionWorld: PredictionWorld | null;
   keyboard: KeyboardControls;
-  hudRefs: TrackSceneProps['hudRefs'];
+  hudRefs: HudRefs;
+  onCheckpoint: (ev: CheckpointEvent) => void;
 }
 
-function Scene({ cameraMode, vehicleId, viewMode, predictionWorld, keyboard, hudRefs }: SceneProps) {
+function Scene({ cameraMode, vehicleId, viewMode, predictionWorld, keyboard, hudRefs, onCheckpoint }: SceneProps) {
   return (
     <>
       <Suspense fallback={null}>
@@ -194,6 +192,7 @@ function Scene({ cameraMode, vehicleId, viewMode, predictionWorld, keyboard, hud
           predictionWorld={predictionWorld}
           keyboard={keyboard}
           hudRefs={hudRefs}
+          onCheckpoint={onCheckpoint}
         />
       ) : (
         <GarageScene vehicleId={vehicleId} />
@@ -206,46 +205,51 @@ function Scene({ cameraMode, vehicleId, viewMode, predictionWorld, keyboard, hud
 export default function App() {
   const [rapierReady, setRapierReady] = useState(false);
   const [predictionWorld, setPredictionWorld] = useState<PredictionWorld | null>(null);
+  const [keyboard, setKeyboard] = useState<KeyboardControls | null>(null);
+  const [lapCount, setLapCount] = useState(0);
+  const [cpCount, setCpCount] = useState(0);
 
-  // States cycled by keys
   const cameraMode = useCameraModeCycle();
   const vehicleId = useKeyCycle('v', VEHICLE_IDS);
   const viewMode = useKeyCycle('g', VIEW_MODES);
 
-  // Keyboard controls listener instance
-  const keyboardRef = useRef<KeyboardControls | null>(null);
-
-  // HUD DOM refs for high-performance direct writes
+  // HUD DOM refs
   const speedRef = useRef<HTMLSpanElement>(null);
   const gearRef = useRef<HTMLSpanElement>(null);
   const rpmBarRef = useRef<HTMLDivElement>(null);
   const nitroBarRef = useRef<HTMLDivElement>(null);
   const driftRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLSpanElement>(null);
+  const lapRef = useRef<HTMLSpanElement>(null);
+  const cpRef = useRef<HTMLDivElement>(null);
 
-  // 1. Initialize RAPIER once
   useEffect(() => {
-    RAPIER.init().then(() => {
-      setRapierReady(true);
-    });
-    keyboardRef.current = new KeyboardControls();
-    return () => {
-      keyboardRef.current?.destroy();
-    };
+    RAPIER.init().then(() => setRapierReady(true));
+    const kb = new KeyboardControls();
+    setKeyboard(kb);
+    return () => { kb.destroy(); };
   }, []);
 
-  // 2. Instantiate physics world when Rapier is ready, and recreate it if vehicle changes
   useEffect(() => {
     if (!rapierReady) return;
     const def = getVehicleDefinition(vehicleId);
     const pWorld = new PredictionWorld(def);
     setPredictionWorld(pWorld);
-
-    return () => {
-      pWorld.destroy();
-      setPredictionWorld(null);
-    };
+    return () => { pWorld.destroy(); setPredictionWorld(null); };
   }, [rapierReady, vehicleId]);
+
+  const handleCheckpoint = useCallback((ev: CheckpointEvent) => {
+    setCpCount(ev.progress.lastCheckpointOrderIndex + 1);
+    if (ev.isLapComplete) {
+      setLapCount(ev.progress.lapsCompleted);
+      setCpCount(0);
+    }
+    // Flash the checkpoint HUD element
+    if (cpRef.current) {
+      cpRef.current.style.opacity = '1';
+      setTimeout(() => { if (cpRef.current) cpRef.current.style.opacity = '0'; }, 1200);
+    }
+  }, []);
 
   if (!rapierReady) {
     return (
@@ -263,57 +267,75 @@ export default function App() {
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-      {/* 3D R3F Canvas */}
-      <Canvas shadows camera={{ position: [0, 6, 14], fov: 55, near: 0.1, far: 500 }}>
+      <Canvas shadows camera={{ position: [0, 6, 14], fov: 55, near: 0.1, far: 600 }}>
         <Scene
           cameraMode={cameraMode}
           vehicleId={vehicleId}
           viewMode={viewMode}
           predictionWorld={predictionWorld}
-          keyboard={keyboardRef.current!}
-          hudRefs={{
-            speedRef,
-            gearRef,
-            rpmBarRef,
-            nitroBarRef,
-            driftRef,
-            surfaceRef,
-          }}
+          keyboard={keyboard!}
+          hudRefs={{ speedRef, gearRef, rpmBarRef, nitroBarRef, driftRef, surfaceRef, lapRef, cpRef }}
+          onCheckpoint={handleCheckpoint}
         />
         <Stats />
       </Canvas>
 
-      {/* Modern, Glassmorphic HTML HUD HUD Panel */}
       {viewMode === 'track' && (
         <div className="hud-overlay">
           {/* Top panel */}
           <div className="hud-header">
             <div className="hud-panel" style={{ display: 'flex', flexDirection: 'column' }}>
-              <span className="hud-brand">MULTI-CAR SIM</span>
+              <span className="hud-brand">CITY CIRCUIT</span>
               <span className="hud-instruction-badge">
                 VEHICLE: <strong style={{ color: '#ff007f' }}>{currentVehicleDef.displayName}</strong>
               </span>
             </div>
 
             <div className="hud-header-right">
+              {/* Lap counter */}
+              <div className="hud-panel" style={{ fontSize: 13, fontWeight: 700, textAlign: 'center' }}>
+                LAP <span ref={lapRef} style={{ color: '#00f0ff', fontSize: 20 }}>{lapCount}</span>
+                <span style={{ marginLeft: 8, color: 'rgba(255,255,255,0.4)', fontSize: 11 }}>
+                  CP {cpCount}/{CITY_TRACK.checkpoints.length}
+                </span>
+              </div>
+
               <div className="hud-panel" style={{ fontSize: 11, fontWeight: 700 }}>
                 CAMERA: <span style={{ color: '#00f0ff', textTransform: 'uppercase' }}>{cameraMode}</span>
               </div>
-              <div ref={driftRef} className="hud-drift-alert">
-                DRIFTING
-              </div>
+              <div ref={driftRef} className="hud-drift-alert">DRIFTING</div>
             </div>
           </div>
 
-          {/* Bottom HUD panels */}
+          {/* Checkpoint flash */}
+          <div
+            ref={cpRef}
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              fontSize: 32,
+              fontWeight: 900,
+              color: '#00f0ff',
+              letterSpacing: 4,
+              textShadow: '0 0 20px #00f0ff',
+              opacity: 0,
+              transition: 'opacity 0.15s',
+              pointerEvents: 'none',
+            }}
+          >
+            CHECKPOINT ✓
+          </div>
+
+          {/* Bottom HUD */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', width: '100%' }}>
-            {/* Left panel: Nitro and Surface info */}
             <div className="hud-panel hud-left-panel">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <span className="hud-nitro-label">NITRO</span>
               </div>
               <div className="hud-bar-container">
-                <div ref={nitroBarRef} className="hud-bar-fill hud-nitro-fill" style={{ width: '100%' }}></div>
+                <div ref={nitroBarRef} className="hud-bar-fill hud-nitro-fill" style={{ width: '100%' }} />
               </div>
               <div className="hud-surface-row">
                 <span className="hud-surface-label">SURFACE:</span>
@@ -321,7 +343,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right panel: Speedometer & RPM */}
             <div className="hud-panel hud-speedometer-panel">
               <div className="hud-speed-row">
                 <div className="hud-speed-value-container">
@@ -334,43 +355,27 @@ export default function App() {
                 </div>
               </div>
               <div className="hud-bar-container">
-                <div ref={rpmBarRef} className="hud-bar-fill hud-rpm-fill"></div>
+                <div ref={rpmBarRef} className="hud-bar-fill hud-rpm-fill" />
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Shared controls helper panel (shown on both track and garage) */}
+      {/* Controls helper */}
       <div className="hud-controls-helper">
-        <span>
-          <span className="hud-control-key">W</span> / <span className="hud-control-key">S</span> Drive
-        </span>
-        <span>
-          <span className="hud-control-key">A</span> / <span className="hud-control-key">D</span> Steer
-        </span>
-        <span>
-          <span className="hud-control-key">SPACE</span> Handbrake / Drift
-        </span>
-        <span>
-          <span className="hud-control-key">SHIFT</span> Nitro
-        </span>
+        <span><span className="hud-control-key">W</span>/<span className="hud-control-key">S</span> Drive</span>
+        <span><span className="hud-control-key">A</span>/<span className="hud-control-key">D</span> Steer</span>
+        <span><span className="hud-control-key">SPACE</span> Drift</span>
+        <span><span className="hud-control-key">SHIFT</span> Nitro</span>
         {viewMode === 'track' ? (
-          <span>
-            <span className="hud-control-key">R</span> Reset Car
-          </span>
+          <span><span className="hud-control-key">R</span> Reset</span>
         ) : (
-          <span style={{ color: '#ff9f1c', fontWeight: 800 }}>Turntable Mode</span>
+          <span style={{ color: '#ff9f1c', fontWeight: 800 }}>Turntable</span>
         )}
-        <span>
-          <span className="hud-control-key">V</span> Swap Car
-        </span>
-        <span>
-          <span className="hud-control-key">G</span> Toggle Garage/Track
-        </span>
-        <span>
-          <span className="hud-control-key">C</span> Camera Mode
-        </span>
+        <span><span className="hud-control-key">V</span> Swap Car</span>
+        <span><span className="hud-control-key">G</span> Garage</span>
+        <span><span className="hud-control-key">C</span> Camera</span>
       </div>
     </div>
   );
