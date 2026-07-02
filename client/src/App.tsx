@@ -32,6 +32,8 @@ import type { ClientInputMessage, ServerReconciliationAck } from '@multi-car/sha
 
 import { KeyboardControls } from './input/KeyboardControls';
 import { PredictionWorld } from './sim/PredictionWorld';
+import { BotFleet, type BotState } from './ai/BotFleet';
+import { BotVehicleRig } from './ai/BotVehicleRig';
 
 const CAMERA_MODES: CameraMode[] = ['chase', 'hood', 'bumper', 'cinematic'];
 const VIEW_MODES = ['track', 'garage'] as const;
@@ -106,6 +108,8 @@ interface TrackSceneProps {
   onCheckpoint: (ev: CheckpointEvent) => void;
   onRacePhaseChange: (state: RaceManagerState) => void;
   remoteVehicles: RemotePlayerState[];
+  botStates: BotState[];
+  botFleetRef: React.RefObject<BotFleet | null>;
   networkClientRef: React.RefObject<import('./net/NetworkClient').NetworkClient | null>;
   inputSeqRef: React.RefObject<number>;
   pendingAck: ServerReconciliationAck | null;
@@ -121,6 +125,8 @@ function TrackScene({
   onCheckpoint,
   onRacePhaseChange,
   remoteVehicles,
+  botStates,
+  botFleetRef,
   networkClientRef,
   inputSeqRef,
   pendingAck,
@@ -203,6 +209,12 @@ function TrackScene({
         targetRef.current.quaternion.set(rot.x, rot.y, rot.z, rot.w);
       }
 
+      // Tick bot fleet (only during racing)
+      if (botFleetRef.current && !isBlocked) {
+        botFleetRef.current.setPlayerPosition(trans.x, trans.y, trans.z);
+        botFleetRef.current.tick(dt * 1000);
+      }
+
       // Race manager tick
       const raceState = raceManager.tick(dt * 1000);
       if (raceState.phase !== prevRacePhaseRef.current) {
@@ -259,6 +271,10 @@ function TrackScene({
       {remoteVehicles.map((rv) => (
         <RemoteVehicleRig key={rv.sessionId} state={rv} />
       ))}
+      {/* AI bots */}
+      {botStates.map((bs) => (
+        <BotVehicleRig key={bs.id} state={bs} />
+      ))}
       <CameraRig targetRef={targetRef} mode={cameraMode} />
     </>
   );
@@ -295,6 +311,8 @@ interface SceneProps {
   onCheckpoint: (ev: CheckpointEvent) => void;
   onRacePhaseChange: (state: RaceManagerState) => void;
   remoteVehicles: RemotePlayerState[];
+  botStates: BotState[];
+  botFleetRef: React.RefObject<BotFleet | null>;
   networkClientRef: React.RefObject<import('./net/NetworkClient').NetworkClient | null>;
   inputSeqRef: React.RefObject<number>;
   pendingAck: ServerReconciliationAck | null;
@@ -302,7 +320,7 @@ interface SceneProps {
 
 function Scene({
   cameraMode, vehicleId, paintHex, viewMode, predictionWorld, keyboard, hudRefs,
-  onCheckpoint, onRacePhaseChange, remoteVehicles, networkClientRef, inputSeqRef, pendingAck,
+  onCheckpoint, onRacePhaseChange, remoteVehicles, botStates, botFleetRef, networkClientRef, inputSeqRef, pendingAck,
 }: SceneProps) {
   return (
     <>
@@ -320,6 +338,8 @@ function Scene({
           onCheckpoint={onCheckpoint}
           onRacePhaseChange={onRacePhaseChange}
           remoteVehicles={remoteVehicles}
+          botStates={botStates}
+          botFleetRef={botFleetRef}
           networkClientRef={networkClientRef}
           inputSeqRef={inputSeqRef}
           pendingAck={pendingAck}
@@ -449,6 +469,8 @@ export default function App() {
   const [raceKey, setRaceKey] = useState(0);
   const [pendingAck, setPendingAck] = useState<ServerReconciliationAck | null>(null);
   const [, profileVersion] = useState(0);
+  const [botStates, setBotStates] = useState<BotState[]>([]);
+  const botFleetRef = useRef<BotFleet | null>(null);
 
   const inputSeqRef = useRef(0);
 
@@ -504,6 +526,27 @@ export default function App() {
     setPredictionWorld(pWorld);
     return () => { pWorld.destroy(); setPredictionWorld(null); };
   }, [rapierReady, vehicleId, raceKey]);
+
+  // Create bot fleet whenever rapier is ready (shared vehicle defs)
+  useEffect(() => {
+    if (!rapierReady) return;
+    const allDefs = listVehicleDefinitions();
+    const defMap = new Map(allDefs.map((d) => [d.id, d]));
+    const fleet = new BotFleet(7, defMap);
+    botFleetRef.current = fleet;
+
+    // Poll bot states at 20Hz for React rendering
+    const interval = setInterval(() => {
+      setBotStates(fleet.getStates());
+    }, 50);
+
+    return () => {
+      clearInterval(interval);
+      fleet.destroy();
+      botFleetRef.current = null;
+      setBotStates([]);
+    };
+  }, [rapierReady, raceKey]);
 
   useEffect(() => {
     setLapCount(0);
@@ -587,6 +630,8 @@ export default function App() {
           onCheckpoint={handleCheckpoint}
           onRacePhaseChange={handleRacePhaseChange}
           remoteVehicles={remoteVehicles}
+          botStates={botStates}
+          botFleetRef={botFleetRef}
           networkClientRef={networkClientRef}
           inputSeqRef={inputSeqRef}
           pendingAck={pendingAck}

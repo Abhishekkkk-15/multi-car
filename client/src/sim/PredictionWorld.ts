@@ -70,6 +70,13 @@ export class PredictionWorld {
     this.softZones = zones;
   }
 
+  teleportTo(x: number, y: number, z: number, rotY = 0): void {
+    this.vehicleBody.setTranslation({ x, y: y + 0.8, z }, true);
+    this.vehicleBody.setRotation({ x: 0, y: Math.sin(rotY / 2), z: 0, w: Math.cos(rotY / 2) }, true);
+    this.vehicleBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.vehicleBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  }
+
   resetVehicle() {
     const translation = this.vehicleBody.translation();
     const t = grayboxSpline.findClosestT(translation);

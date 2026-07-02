@@ -14,6 +14,9 @@ export * from './rules/modeRegistry';
 export * from './content/vehicleRegistry';
 export * from './content/trackRegistry';
 
+export * from './ai/BotController';
+export * from './ai/racingLine';
+
 export * from './validation/checkpointOrder';
 
 export * from './net/messages';

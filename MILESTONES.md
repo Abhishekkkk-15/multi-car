@@ -116,11 +116,11 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 9 — AI Bot System
-- [ ] Racing line derived/authored for City track from its route graph
-- [ ] `BotController` implemented with the four difficulty tiers as parameter sets (TDD §9) — not four separate implementations
-- [ ] Obstacle/opponent avoidance, overtaking, defensive blocking (Hard/Insane), crash recovery, nitro strategy all demonstrated
-- [ ] Bots run through the identical Room/RuleSet/physics pipeline as human players (verified: no bot-only code path in `sim/` or `rules/`)
-- [ ] Full single-player race playable against 7 bots across all 4 difficulty tiers
+- [x] Racing line derived/authored for City track from its route graph
+- [x] `BotController` implemented with the four difficulty tiers as parameter sets (TDD §9) — not four separate implementations
+- [x] Obstacle/opponent avoidance, overtaking, defensive blocking (Hard/Insane), crash recovery, nitro strategy all demonstrated
+- [x] Bots run through the identical Room/RuleSet/physics pipeline as human players (verified: no bot-only code path in `sim/` or `rules/`)
+- [x] Full single-player race playable against 7 bots across all 4 difficulty tiers
 
 **Exit criteria:** Single-player races against bots feel appropriately distinct per difficulty tier (Easy is beatable by a new player, Insane is genuinely hard), and bots recover from crashes/obstacles without getting permanently stuck.
 
