@@ -39,6 +39,8 @@ import { KeyboardControls } from './input/KeyboardControls';
 import { PredictionWorld } from './sim/PredictionWorld';
 import { BotFleet, type BotState } from './ai/BotFleet';
 import { BotVehicleRig } from './ai/BotVehicleRig';
+import { useAudioInit, useAudioManager } from './audio/useAudio';
+import { AudioSettingsPanel } from './audio/AudioSettingsPanel';
 
 const CAMERA_MODES: CameraMode[] = ['chase', 'hood', 'bumper', 'cinematic'];
 const WEATHER_MODES: WeatherType[] = ['clear', 'rain', 'snow'];
@@ -139,6 +141,8 @@ function TrackScene({
 }: TrackSceneProps) {
   const targetRef = useRef<THREE.Object3D>(null);
   const vehicleDef = useMemo(() => getVehicleDefinition(vehicleId), [vehicleId]);
+  const audio = useAudioManager();
+  const prevPhaseForAudioRef = useRef<RacePhase>('lobby');
 
   const raceManagerRef = useRef<RaceManager | null>(null);
   const prevRacePhaseRef = useRef<RacePhase>('lobby');
@@ -167,15 +171,15 @@ function TrackScene({
   const handleCheckpoint = useCallback(
     (ev: CheckpointEvent) => {
       raceManagerRef.current?.onCheckpoint(ev, PLAYER_ID);
-      // Report to server for anti-cheat validation
       networkClientRef.current?.sendCheckpoint({
         checkpointId: ev.checkpoint.id,
         lastCheckpointOrderIndex: ev.progress.lastCheckpointOrderIndex,
         lapsCompleted: ev.progress.lapsCompleted,
       });
+      if (ev.isLapComplete) { audio.playLapComplete(); } else { audio.playCheckpoint(); }
       onCheckpoint(ev);
     },
-    [onCheckpoint, networkClientRef],
+    [onCheckpoint, networkClientRef, audio],
   );
 
   useFrame((_state, dt) => {
@@ -224,8 +228,21 @@ function TrackScene({
       // Race manager tick
       const raceState = raceManager.tick(dt * 1000);
       if (raceState.phase !== prevRacePhaseRef.current) {
+        const prev = prevRacePhaseRef.current;
         prevRacePhaseRef.current = raceState.phase;
         onRacePhaseChange(raceState);
+
+        // Audio cues for race phase transitions
+        if (raceState.phase === 'countdown') { audio.duckMusic(0.05, 4000); }
+        if (prev === 'countdown' && raceState.phase === 'racing') { audio.playGo(); }
+        if (raceState.phase === 'results') { audio.playLapComplete(); }
+      }
+
+      // Countdown beat (3, 2, 1)
+      if (raceState.phase === 'countdown' && raceState.phase !== prevPhaseForAudioRef.current) {
+        prevPhaseForAudioRef.current = raceState.phase;
+        const beats = [3000, 2000, 1000];
+        beats.forEach((delay, i) => setTimeout(() => audio.playCountdown(3 - i), delay));
       }
 
       // HUD direct DOM writes (0% React re-render overhead)
@@ -256,6 +273,20 @@ function TrackScene({
       if (hudRefs.timerRef.current) {
         hudRefs.timerRef.current.textContent = formatRaceTime(raceState.elapsedMs);
       }
+
+      // Audio: engine, tire, nitro
+      const nitroActive = simState.nitroRemaining < predictionWorld.vehicleSim.definition.nitro.capacity * 0.999
+        && simState.speedKph > 30;
+      audio.updateVehicle(simState.rpm, simState.isDrifting, nitroActive, simState.speedKph);
+
+      // Audio: listener follows vehicle
+      const yaw = 2 * Math.atan2(rot.y, rot.w);
+      audio.updateListenerPosition(trans.x, trans.y, trans.z, Math.sin(yaw), Math.cos(yaw));
+
+      // Audio: remote vehicles positional
+      remoteVehicles.forEach((rv) => {
+        audio.updateRemoteVehicle(rv.sessionId, 3000, rv.x, rv.y ?? 0, rv.z);
+      });
     } catch {
       // Ignore during physics cleanup transition
     }
@@ -489,7 +520,10 @@ export default function App() {
   const botFleetRef = useRef<BotFleet | null>(null);
   const [xpDelta, setXpDelta] = useState<RaceResultDelta | null>(null);
   const [showProfile, setShowProfile] = useState(false);
+  const [showAudioSettings, setShowAudioSettings] = useState(false);
   const raceStartTimeRef = useRef<number | null>(null);
+
+  useAudioInit();
 
   const inputSeqRef = useRef(0);
 
@@ -501,10 +535,11 @@ export default function App() {
   // Re-render when profile (paint) changes
   useEffect(() => PlayerProfileStore.subscribe(() => profileVersion((n) => n + 1)), []);
 
-  // P key toggles profile screen
+  // P key toggles profile screen; M key toggles audio settings
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'p' || e.key === 'P') setShowProfile((v) => !v);
+      if (e.key === 'm' || e.key === 'M') setShowAudioSettings((v) => !v);
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -694,6 +729,9 @@ export default function App() {
 
       {/* Profile screen (P key) */}
       {showProfile && <ProfileScreen onClose={() => setShowProfile(false)} />}
+
+      {/* Audio settings (M key) */}
+      {showAudioSettings && <AudioSettingsPanel onClose={() => setShowAudioSettings(false)} />}
 
       {/* XP award toast after race finish */}
       {xpDelta && !showProfile && (

@@ -156,11 +156,11 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 13 — Audio System
-- [ ] `AudioManager` with Engine/SFX/UI/Music buses and independent volume control
-- [ ] RPM-band-crossfaded engine audio (not single pitch-shift)
-- [ ] Slip-angle-driven tire screech, nitro whoosh + pitch ramp, impact-energy-scaled collision SFX
-- [ ] Positional audio for other vehicles/collisions
-- [ ] UI audio and background music integrated with ducking during countdown callouts
+- [x] `AudioManager` with Engine/SFX/UI/Music buses and independent volume control
+- [x] RPM-band-crossfaded engine audio (not single pitch-shift)
+- [x] Slip-angle-driven tire screech, nitro whoosh + pitch ramp, impact-energy-scaled collision SFX
+- [x] Positional audio for other vehicles/collisions
+- [x] UI audio and background music integrated with ducking during countdown callouts
 
 **Exit criteria:** A race is fully scored — engine, nitro, tire, collision, UI, and music all present, mixed sensibly, and individually adjustable in Settings.
 
