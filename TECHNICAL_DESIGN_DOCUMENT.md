@@ -49,6 +49,13 @@ Both `client` and `server` packages depend on `shared` via workspace reference �
 - **Post-processing pipeline:** `@react-three/postprocessing` composited stack — Bloom, SSR/reflections (baked reflection probes preferred over full SSR for perf on mid-range GPUs, see §13), motion blur (velocity-buffer based, intensity scales with speed), color grading per biome.
 - **Materials:** PBR (metalness/roughness workflow), HDR environment maps (per-track HDRI for IBL), texture compression via KTX2/Basis at build time.
 
+### 3.1 Phase 2 Implementation Notes
+
+- **HDRI source:** drei's built-in `<Environment preset="...">` (pmndrs-hosted CDN) is used for Phase 2/gray-box lighting rather than a self-hosted asset, since no licensed per-track HDRI exists yet. `TrackDefinition.hdriPath` (TDD §5) replaces this preset lookup once real track art lands in Phase 5.
+- **Motion blur deferred to Phase 12:** TDD's velocity-buffer motion blur needs real vehicle speed to scale intensity by, and that data doesn't exist until Phase 3 (Vehicle)/Phase 4 (Physics). Faking a speed input in Phase 2 would violate the project's no-fake-gameplay-logic rule. `postprocessing@6.39.2` (the library `@react-three/postprocessing` wraps) also ships no `MotionBlurEffect` to build on — confirmed by inspecting its type exports. Bloom and ACES Filmic tone mapping are wired now; motion blur is picked up in Phase 12 once real velocity exists.
+- **Renderer tone mapping:** do not set `gl={{ toneMapping: THREE.NoToneMapping }}` on the R3F `Canvas` when using `@react-three/postprocessing`'s `<ToneMapping>` effect — that combination produced a near-black render in testing. Leave the renderer's default tone mapping (ACES Filmic) in place; the postprocessing `ToneMapping` effect layers on top without issue.
+- **FPS verification is hardware-gated:** automated verification in this project's sandboxed environment runs headless Chromium with no GPU passthrough (`WEBGL_debug_renderer_info` reports Google SwiftShader, a software rasterizer). A gray-box scene measured at only 31 draw calls / 670 triangles — trivially within the <400/<2.5M budget — still ran at ~2–17 FPS there, because HDRI/shadow-map sampling is disproportionately expensive on a software rasterizer versus real GPU texture units. Automated checks in this repo therefore verify **draw calls, triangle counts, and correctness** (via `renderer.info`, screenshots, console-error checks) as the hardware-independent proxy for the TDD §13 budget. Actual 60 FPS on real mid-range GPU hardware still needs a human check before any rendering-heavy phase is trusted for shipping.
+
 ---
 
 ## 4. Vehicle Data Schema (Data-Driven Content)

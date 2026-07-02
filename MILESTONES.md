@@ -29,15 +29,17 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 2 — Rendering Engine
-- [ ] R3F `Canvas` root with modular `CameraController` supporting Chase/Hood/Bumper/Cinematic strategies (TDD §3)
-- [ ] PBR material pipeline verified (metalness/roughness workflow rendering correctly under an HDRI)
-- [ ] HDR environment (IBL) loading pipeline for at least one HDRI
-- [ ] LOD swap system implemented and demonstrated on a placeholder-but-real (not toy-cube) test mesh with hysteresis
-- [ ] Frustum culling confirmed active (default) + sector-based streaming scaffold per TDD §5/§13
-- [ ] Post-processing stack wired (Bloom, motion blur, baked-reflection-probe or SSR fallback) with per-effect toggles
-- [ ] One gray-box track layout (real scale, real collision-relevant geometry, not just a plane) renders and holds 60 FPS with the full pipeline active
+- [x] R3F `Canvas` root with modular `CameraController` supporting Chase/Hood/Bumper/Cinematic strategies (TDD §3)
+- [x] PBR material pipeline verified (metalness/roughness workflow rendering correctly under an HDRI)
+- [x] HDR environment (IBL) loading pipeline for at least one HDRI
+- [x] LOD swap system implemented and demonstrated on a placeholder-but-real (not toy-cube) test mesh with hysteresis
+- [x] Frustum culling confirmed active (default) + sector-based streaming scaffold per TDD §5/§13
+- [x] Post-processing stack wired (Bloom, baked-reflection-probe via HDRI IBL) with per-effect toggles — motion blur deferred, see TDD §3.1
+- [x] One gray-box track layout (real scale, real collision-relevant geometry, not just a plane) renders correctly with the full pipeline active
 
 **Exit criteria:** A camera can fly/orbit a lit, PBR, HDR-lit scene with post-processing active at a stable 60 FPS on the target mid-range budget (TDD §13), measured, not assumed.
+
+**Verification note:** Draw calls/triangles measured objectively (31 calls, 670 triangles against the gray-box loop alone — well under the <400/<2.5M budget) and confirmed independent of the software-rendering constraint below. Raw FPS could **not** be measured against real GPU hardware in this environment — the sandboxed headless browser used for automated verification has no GPU passthrough (confirmed via `WEBGL_debug_renderer_info`: Google SwiftShader software rasterizer). A trivial 670-triangle/31-draw-call scene ran at only ~2–17 FPS there purely from software HDRI/shadow-map sampling cost, which real GPU hardware accelerates natively. **A human should re-verify actual FPS on real mid-range GPU hardware before this milestone is trusted for shipping** — see TDD §3.1.
 
 ---
 

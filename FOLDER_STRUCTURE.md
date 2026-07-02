@@ -53,16 +53,21 @@ multi-car/
 │       │   ├── vehicle/
 │       │   │   ├── VehicleRig.tsx
 │       │   │   ├── WheelController.ts
-│       │   │   └── CameraRig.tsx
+│       │   │   └── CameraRig.tsx       # Chase/Hood/Bumper/Cinematic strategies (Phase 2)
 │       │   ├── track/
 │       │   │   ├── TrackRenderer.tsx
-│       │   │   └── SectorStreamer.ts
+│       │   │   ├── SectorStreamer.tsx  # camera-distance prop streaming scaffold (Phase 2)
+│       │   │   └── GrayboxLoop.tsx     # Phase 2 rendering-proof only; removed once TrackRenderer/TrackDefinition content lands in Phase 5
+│       │   ├── props/
+│       │   │   └── TestProp.tsx        # Phase 2 multi-LOD proof prop; removed once real props exist
 │       │   ├── effects/
+│       │   │   ├── PostProcessingStack.tsx  # Bloom + ToneMapping (Phase 2); motion blur added Phase 12
 │       │   │   ├── TireSmokeEmitter.tsx
 │       │   │   ├── NitroTrailEmitter.tsx
 │       │   │   ├── CollisionSparkEmitter.tsx
 │       │   │   └── weather/ (RainSystem.tsx, SnowSystem.tsx)
 │       │   └── environment/
+│       │       ├── EnvironmentLighting.tsx  # HDRI/IBL + sun light (Phase 2)
 │       │       └── DayNightCycle.tsx
 │       ├── sim/                   # client-local Rapier prediction world
 │       │   ├── PredictionWorld.ts
