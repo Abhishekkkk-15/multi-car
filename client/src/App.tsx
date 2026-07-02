@@ -23,6 +23,8 @@ import { TrackBoundaries } from './scene/track/TrackBoundaries';
 import { PostProcessingStack } from './scene/effects/PostProcessingStack';
 import { listVehicleDefinitions, getVehicleDefinition } from './content/vehicles/manifest';
 import { getTrackDefinition } from './content/tracks/manifest';
+import { GarageScreen } from './garage/GarageScreen';
+import { PlayerProfileStore } from './garage/PlayerProfileStore';
 import { RaceManager, formatRaceTime, type RacePhase, type RaceManagerState } from './race/RaceManager';
 import { useNetwork } from './net/useNetwork';
 import type { RemotePlayerState } from './net/NetworkClient';
@@ -64,7 +66,7 @@ function useCameraModeCycle(): CameraMode {
   return mode;
 }
 
-function useKeyCycle<T extends string>(key: string, values: readonly T[]): T {
+function useKeyCycle<T extends string>(key: string, values: readonly T[]): [T, (value: T) => void] {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -74,7 +76,11 @@ function useKeyCycle<T extends string>(key: string, values: readonly T[]): T {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [key, values.length]);
-  return values[index]!;
+  const setValue = useCallback((value: T) => {
+    const idx = values.indexOf(value);
+    if (idx !== -1) setIndex(idx);
+  }, [values]);
+  return [values[index]!, setValue];
 }
 
 interface HudRefs {
@@ -92,6 +98,7 @@ interface HudRefs {
 
 interface TrackSceneProps {
   vehicleId: string;
+  paintHex?: string;
   cameraMode: CameraMode;
   predictionWorld: PredictionWorld;
   keyboard: KeyboardControls;
@@ -106,6 +113,7 @@ interface TrackSceneProps {
 
 function TrackScene({
   vehicleId,
+  paintHex,
   cameraMode,
   predictionWorld,
   keyboard,
@@ -240,7 +248,7 @@ function TrackScene({
       <CityTrackRenderer />
       <TrackBoundaries track={CITY_TRACK} physics={predictionWorld} />
       <group ref={targetRef}>
-        <VehicleRig vehicleId={vehicleId} sim={predictionWorld.vehicleSim} />
+        <VehicleRig vehicleId={vehicleId} sim={predictionWorld.vehicleSim} paintHex={paintHex} />
       </group>
       <CheckpointSystem
         track={CITY_TRACK}
@@ -263,13 +271,13 @@ const pedestalMaterial = new THREE.MeshStandardMaterial({
   metalness: 0.2,
 });
 
-function GarageScene({ vehicleId }: { vehicleId: string }) {
+function GarageScene({ vehicleId, paintHex }: { vehicleId: string; paintHex?: string }) {
   const targetRef = useRef<THREE.Object3D>(null);
   return (
     <>
       <mesh geometry={pedestalGeometry} material={pedestalMaterial} position={[0, -0.1, 0]} receiveShadow />
       <group ref={targetRef} position={[0, 0.4, 0]}>
-        <VehicleRig vehicleId={vehicleId} />
+        <VehicleRig vehicleId={vehicleId} paintHex={paintHex} />
       </group>
       <CameraRig targetRef={targetRef} mode="cinematic" />
     </>
@@ -279,6 +287,7 @@ function GarageScene({ vehicleId }: { vehicleId: string }) {
 interface SceneProps {
   cameraMode: CameraMode;
   vehicleId: string;
+  paintHex?: string;
   viewMode: 'track' | 'garage';
   predictionWorld: PredictionWorld | null;
   keyboard: KeyboardControls;
@@ -292,7 +301,7 @@ interface SceneProps {
 }
 
 function Scene({
-  cameraMode, vehicleId, viewMode, predictionWorld, keyboard, hudRefs,
+  cameraMode, vehicleId, paintHex, viewMode, predictionWorld, keyboard, hudRefs,
   onCheckpoint, onRacePhaseChange, remoteVehicles, networkClientRef, inputSeqRef, pendingAck,
 }: SceneProps) {
   return (
@@ -303,6 +312,7 @@ function Scene({
       {viewMode === 'track' && predictionWorld && keyboard ? (
         <TrackScene
           vehicleId={vehicleId}
+          paintHex={paintHex}
           cameraMode={cameraMode}
           predictionWorld={predictionWorld}
           keyboard={keyboard}
@@ -315,7 +325,7 @@ function Scene({
           pendingAck={pendingAck}
         />
       ) : (
-        <GarageScene vehicleId={vehicleId} />
+        <GarageScene vehicleId={vehicleId} paintHex={paintHex} />
       )}
       <PostProcessingStack />
     </>
@@ -438,12 +448,18 @@ export default function App() {
   const [raceElapsedMs, setRaceElapsedMs] = useState(0);
   const [raceKey, setRaceKey] = useState(0);
   const [pendingAck, setPendingAck] = useState<ServerReconciliationAck | null>(null);
+  const [, profileVersion] = useState(0);
 
   const inputSeqRef = useRef(0);
 
   const cameraMode = useCameraModeCycle();
-  const vehicleId = useKeyCycle('v', VEHICLE_IDS);
-  const viewMode = useKeyCycle('g', VIEW_MODES);
+  const [vehicleId, setVehicleId] = useKeyCycle('v', VEHICLE_IDS);
+  const [viewMode] = useKeyCycle('g', VIEW_MODES);
+
+  // Re-render when profile (paint) changes
+  useEffect(() => PlayerProfileStore.subscribe(() => profileVersion((n) => n + 1)), []);
+
+  const currentPaintHex = PlayerProfileStore.getCustomization(vehicleId).paint;
 
   const handleAck = useCallback((ack: ServerReconciliationAck) => {
     setPendingAck(ack);
@@ -522,8 +538,9 @@ export default function App() {
     }
     if (state.phase === 'results') {
       setRaceElapsedMs(state.elapsedMs);
+      PlayerProfileStore.addRaceResult(vehicleId, 'city_circuit_01', state.elapsedMs, true);
     }
-  }, []);
+  }, [vehicleId]);
 
   const handleRestart = useCallback(() => {
     setRaceKey((k) => k + 1);
@@ -562,6 +579,7 @@ export default function App() {
         <Scene
           cameraMode={cameraMode}
           vehicleId={vehicleId}
+          paintHex={currentPaintHex}
           viewMode={viewMode}
           predictionWorld={predictionWorld}
           keyboard={keyboard!}
@@ -575,6 +593,18 @@ export default function App() {
         />
         <Stats />
       </Canvas>
+
+      {/* Garage UI overlay (rendered over the Canvas garage scene) */}
+      {viewMode === 'garage' && (
+        <GarageScreen
+          vehicles={listVehicleDefinitions()}
+          selectedVehicleId={vehicleId}
+          onSelectVehicle={setVehicleId}
+          onClose={() => {
+            // G key toggles back to track — no programmatic close needed
+          }}
+        />
+      )}
 
       {/* Race phase overlays */}
       {viewMode === 'track' && racePhase === 'lobby' && <LobbyOverlay vehicleName={currentVehicleDef.displayName} />}

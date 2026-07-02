@@ -77,6 +77,8 @@ export interface VehicleRigProps {
   position?: [number, number, number];
   rotationY?: number;
   sim?: VehicleSimulation;
+  /** Override paint color (hex). Falls back to vehicleDef.assets.defaultPaintHex if omitted. */
+  paintHex?: string;
   /** Called once LOD0 loads, with each wheel's resolved object (or null if unbound) — Phase 4 hooks wheel-spin here. */
   onWheelsResolved?: (wheels: WheelBindings) => void;
 }
@@ -91,10 +93,12 @@ export function VehicleRig({
   position = [0, 0, 0],
   rotationY = 0,
   sim,
+  paintHex: paintHexOverride,
   onWheelsResolved,
 }: VehicleRigProps) {
   const def = getVehicleDefinition(vehicleId);
   const { defaultPaintHex, paintMaterialName } = def.assets;
+  const paintHex = paintHexOverride ?? defaultPaintHex;
 
   const localWheelsRef = useRef<WheelBindings>({
     frontLeft: null,
@@ -135,12 +139,12 @@ export function VehicleRig({
         <VehicleLodMesh
           vehicleId={vehicleId}
           lod={0}
-          paintHex={defaultPaintHex}
+          paintHex={paintHex}
           paintMaterialName={paintMaterialName}
           onWheelsResolved={handleWheelsResolved}
         />
-        <VehicleLodMesh vehicleId={vehicleId} lod={1} paintHex={defaultPaintHex} paintMaterialName={paintMaterialName} />
-        <VehicleLodMesh vehicleId={vehicleId} lod={2} paintHex={defaultPaintHex} paintMaterialName={paintMaterialName} />
+        <VehicleLodMesh vehicleId={vehicleId} lod={1} paintHex={paintHex} paintMaterialName={paintMaterialName} />
+        <VehicleLodMesh vehicleId={vehicleId} lod={2} paintHex={paintHex} paintMaterialName={paintMaterialName} />
       </Detailed>
     </group>
   );

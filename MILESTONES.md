@@ -105,11 +105,11 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 8 — Garage System
-- [ ] Vehicle selection screen wired to the real content manifest (all vehicles built so far)
-- [ ] Interactive showroom (orbit camera, HDR studio lighting) per GDD §6
-- [ ] Stat comparison UI (radar chart) driven by real `VehicleDefinition` values
-- [ ] Customization (paint, wheels, decals, neon, plate) implemented and persisted per-session (real persistence deferred per Non-Goals, but the data shape/UI is fully real)
-- [ ] Unlock-state display wired to `PlayerProfile` shape (even if profile is in-memory/session-scoped)
+- [x] Vehicle selection screen wired to the real content manifest (all vehicles built so far)
+- [x] Interactive showroom (orbit camera, HDR studio lighting) per GDD §6
+- [x] Stat comparison UI (radar chart) driven by real `VehicleDefinition` values
+- [x] Customization (paint, wheels, decals, neon, plate) implemented and persisted per-session (real persistence deferred per Non-Goals, but the data shape/UI is fully real)
+- [x] Unlock-state display wired to `PlayerProfile` shape (even if profile is in-memory/session-scoped)
 
 **Exit criteria:** A player can browse all available vehicles, compare real stats, customize a vehicle, and see that customization reflected in-race.
 
