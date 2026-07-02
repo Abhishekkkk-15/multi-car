@@ -13,3 +13,7 @@ export * from './rules/modeRegistry';
 export * from './validation/checkpointOrder';
 
 export * from './net/messages';
+
+export * from './track/grayboxTrack';
+export * from './sim/math';
+export * from './sim/VehicleSimulation';

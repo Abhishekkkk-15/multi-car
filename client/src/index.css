@@ -7,4 +7,272 @@ body,
   height: 100vh;
   background: #05060a;
   overflow: hidden;
+  font-family: 'Outfit', 'Inter', -apple-system, sans-serif;
+  color: #f8f9fa;
+  user-select: none;
+}
+
+/* Premium Glassmorphic HUD overlay container */
+.hud-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* let clicks pass through to R3F canvas */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 24px;
+  z-index: 10;
+}
+
+/* Glassmorphism utility panel */
+.hud-panel {
+  background: rgba(13, 14, 18, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  pointer-events: auto; /* enable clicks inside panel */
+}
+
+/* Header Panel (Left: Car select, Right: Camera select) */
+.hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.hud-brand {
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #ff007f 0%, #7f00ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px rgba(127, 0, 255, 0.3);
+}
+
+.hud-instruction-badge {
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 8px;
+  border-radius: 6px;
+  margin-top: 6px;
+  display: inline-block;
+  letter-spacing: 0.5px;
+}
+
+.hud-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* Speedometer & RPM bottom-right panel */
+.hud-speedometer-panel {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 260px;
+  border-bottom: 4px solid #7f00ff;
+  border-right: 1px solid rgba(127, 0, 255, 0.2);
+}
+
+.hud-speed-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.hud-speed-value-container {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.hud-speed-number {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 54px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.hud-speed-unit {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 1px;
+}
+
+.hud-gear-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hud-gear-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.5px;
+}
+
+.hud-gear-number {
+  font-size: 32px;
+  font-weight: 900;
+  color: #ff007f;
+  text-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+}
+
+/* RPM progress bar */
+.hud-bar-container {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.05s ease-out;
+  border-radius: 3px;
+}
+
+.hud-rpm-fill {
+  background-color: #3f8ec9;
+  box-shadow: 0 0 8px rgba(63, 142, 201, 0.5);
+}
+
+/* Nitro meter bottom-left panel */
+.hud-left-panel {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 220px;
+}
+
+.hud-nitro-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #00f0ff;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+}
+
+.hud-nitro-fill {
+  background-color: #00f0ff;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+}
+
+.hud-surface-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hud-surface-label {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.hud-surface-value {
+  color: #57cc99;
+}
+
+/* Drift alert glow */
+.hud-drift-alert {
+  background: rgba(255, 127, 0, 0.15);
+  border: 1px solid rgba(255, 127, 0, 0.4);
+  color: #ff9f1c;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(255, 159, 28, 0.5);
+  box-shadow: 0 0 15px rgba(255, 159, 28, 0.2);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+/* Loading/pre-load screen styling */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #08090d;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  gap: 20px;
+}
+
+.loading-brand {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, #ff007f 0%, #7f00ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(127, 0, 255, 0.2);
+  border-top: 3px solid #7f00ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* Bottom Controls Helper Panel */
+.hud-controls-helper {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(13, 14, 18, 0.5);
+  backdrop-filter: blur(8px);
+  padding: 8px 20px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.hud-control-key {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }

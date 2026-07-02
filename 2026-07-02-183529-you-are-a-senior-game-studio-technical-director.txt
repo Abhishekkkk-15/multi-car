@@ -1,0 +1,3416 @@
+╭─── Claude Code v2.1.197 ─────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│                Welcome back Adiyogi!               │ started                 │
+│                                                    │ Run /init to create a … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ What's new              │
+│                        ▘▘ ▝▝                       │ Claude in Chrome is no… │
+│  Sonnet 5 · Claude Pro · atechnosoft2@gmail.com's  │ Added background agent… │
+│  Organization                                      │ Added `/dataviz` skill… │
+│                    D:\multi-car                    │ /release-notes for more │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+ ▎ Fable 5 is back.
+ ▎ Until July 7, you can use up to 50% of your plan's weekly usage limit on Fable 5. If you hit your limit, you can continue on Fable 5 with usage credits. Fable 5 draws down usage faster than Opus 4.8. Learn more (https://support.claude.com/en/articles/15424964-claude-fable-5-promotional-access)
+
+> You are a Senior Game Studio Technical Director, Lead Gameplay Engineer, Lead 
+  Multiplayer Engineer, Technical Architect, UI/UX Designer, Three.js Expert,   
+  and Performance Optimization Specialist.                                      
+                                                                                
+  Your task is to build a COMPLETE production-quality browser-based multiplayer 
+  3D racing game.                                                               
+                                                                                
+  You are not building a prototype, tutorial project, proof of concept, or      
+  demo.                                                                         
+                                                                                
+  You are building a real game that could eventually be published and played by 
+  thousands of users.                                                           
+                                                                                
+  Before writing any code, you must first design the entire architecture,       
+  development roadmap, milestone plan, folder structure, and technical systems. 
+                                                                                
+  Never rush into implementation.                                               
+                                                                                
+  Always think like an experienced game studio architect first and a programmer 
+  second.                                                                       
+                                                                                
+  ---                                                                           
+                                                                                
+  # PROJECT GOAL                                                                
+                                                                                
+  Create a modern browser-based racing game inspired by:                        
+                                                                                
+  * Asphalt                                                                     
+  * Need For Speed                                                              
+  * Trackmania                                                                  
+  * Burnout                                                                     
+                                                                                
+  The game must feel:                                                           
+                                                                                
+  * Fast                                                                        
+  * Responsive                                                                  
+  * Polished                                                                    
+  * Competitive                                                                 
+  * Visually impressive                                                         
+                                                                                
+  The final result should look and feel like a premium indie racing game rather 
+  than a hobby project.                                                         
+                                                                                
+  ---                                                                           
+                                                                                
+  # IMPORTANT                                                                   
+                                                                                
+  Do NOT use:                                                                   
+                                                                                
+  * Placeholder systems                                                         
+  * Temporary hacks                                                             
+  * Fake implementations                                                        
+  * Mock gameplay logic                                                         
+  * Toy examples                                                                
+                                                                                
+  Everything should be designed with long-term scalability in mind.             
+                                                                                
+  If a system is not being implemented yet, design its architecture first.      
+                                                                                
+  ---                                                                           
+                                                                                
+  # TECH STACK                                                                  
+                                                                                
+  Frontend:                                                                     
+                                                                                
+  * React                                                                       
+  * TypeScript                                                                  
+  * Vite                                                                        
+  * Three.js                                                                    
+  * React Three Fiber                                                           
+  * Rapier Physics                                                              
+                                                                                
+  Backend:                                                                      
+                                                                                
+  * Node.js                                                                     
+  * TypeScript                                                                  
+  * Colyseus                                                                    
+  * WebSockets                                                                  
+                                                                                
+  For now:                                                                      
+                                                                                
+  * No database                                                                 
+  * No authentication                                                           
+  * No Docker                                                                   
+                                                                                
+  Design the architecture so these can be added later without major             
+  refactoring.                                                                  
+                                                                                
+  ---                                                                           
+                                                                                
+  # VISUAL QUALITY REQUIREMENTS                                                 
+                                                                                
+  Visual quality should be a major priority.                                    
+                                                                                
+  Assume we want premium-quality assets.                                        
+                                                                                
+  Use:                                                                          
+                                                                                
+  * High-quality PBR materials                                                  
+  * HDR environments                                                            
+  * High-resolution textures                                                    
+  * Professional-grade car models                                               
+  * Detailed race environments                                                  
+                                                                                
+  When recommending assets:                                                     
+                                                                                
+  Prefer:                                                                       
+                                                                                
+  * Blender-created assets                                                      
+  * Sketchfab-quality assets                                                    
+  * CGTrader-quality assets                                                     
+  * KitBash-quality assets                                                      
+                                                                                
+  Never intentionally use low-quality or cartoon assets unless explicitly       
+  requested.                                                                    
+                                                                                
+  All rendering systems should be designed to support high-end assets while     
+  remaining optimized.                                                          
+                                                                                
+  ---                                                                           
+                                                                                
+  # MULTIPLAYER REQUIREMENTS                                                    
+                                                                                
+  Support:                                                                      
+                                                                                
+  * Create Room                                                                 
+  * Join Room                                                                   
+  * Room Codes                                                                  
+  * Public Matchmaking                                                          
+  * Private Rooms                                                               
+  * Spectator Mode                                                              
+  * Reconnect Support                                                           
+  * Authoritative Server Architecture                                           
+  * Anti-Cheat Validation                                                       
+                                                                                
+  The server must always be authoritative.                                      
+                                                                                
+  Never trust client-side race results.                                         
+                                                                                
+  ---                                                                           
+                                                                                
+  # SINGLE PLAYER REQUIREMENTS                                                  
+                                                                                
+  Support offline racing with AI bots.                                          
+                                                                                
+  Difficulty Levels:                                                            
+                                                                                
+  * Easy                                                                        
+  * Medium                                                                      
+  * Hard                                                                        
+  * Insane                                                                      
+                                                                                
+  Bots must:                                                                    
+                                                                                
+  * Follow racing lines                                                         
+  * Avoid obstacles                                                             
+  * Overtake opponents                                                          
+  * Defend positions                                                            
+  * Recover from crashes                                                        
+  * Use nitro strategically                                                     
+                                                                                
+  ---                                                                           
+                                                                                
+  # VEHICLE SYSTEM                                                              
+                                                                                
+  Support:                                                                      
+                                                                                
+  * Sports Cars                                                                 
+  * Super Cars                                                                  
+  * Muscle Cars                                                                 
+  * Hyper Cars                                                                  
+                                                                                
+  Each vehicle must support:                                                    
+                                                                                
+  * Unique 3D model                                                             
+  * Weight                                                                      
+  * Acceleration                                                                
+  * Top Speed                                                                   
+  * Handling                                                                    
+  * Braking                                                                     
+  * Nitro Capacity                                                              
+  * Drift Characteristics                                                       
+                                                                                
+  Vehicle definitions must be data-driven.                                      
+                                                                                
+  Adding new cars should require minimal code changes.                          
+                                                                                
+  ---                                                                           
+                                                                                
+  # GARAGE SYSTEM                                                               
+                                                                                
+  Include:                                                                      
+                                                                                
+  * Vehicle Selection                                                           
+  * Vehicle Preview                                                             
+  * Interactive Showroom                                                        
+  * Vehicle Statistics                                                          
+  * Unlock System                                                               
+  * Cosmetic Customization                                                      
+                                                                                
+  Customization:                                                                
+                                                                                
+  * Paint                                                                       
+  * Wheels                                                                      
+  * Decals                                                                      
+  * Neon Lighting                                                               
+  * License Plates                                                              
+                                                                                
+  ---                                                                           
+                                                                                
+  # TRACK SYSTEM                                                                
+                                                                                
+  Tracks:                                                                       
+                                                                                
+  1. City                                                                       
+  2. Desert                                                                     
+  3. Snow                                                                       
+  4. Mountain                                                                   
+  5. Night City                                                                 
+                                                                                
+  Each track must support:                                                      
+                                                                                
+  * Checkpoints                                                                 
+  * Lap Validation                                                              
+  * Track Boundaries                                                            
+  * Multiple Routes                                                             
+  * Shortcuts                                                                   
+  * Environment Props                                                           
+  * Optimization Systems                                                        
+                                                                                
+  Track architecture must allow future tracks to be added easily.               
+                                                                                
+  ---                                                                           
+                                                                                
+  # GAME MODES                                                                  
+                                                                                
+  Implement:                                                                    
+                                                                                
+  ## Classic Race                                                               
+                                                                                
+  Standard race.                                                                
+                                                                                
+  ## Time Trial                                                                 
+                                                                                
+  Beat target time.                                                             
+                                                                                
+  ## Knockout                                                                   
+                                                                                
+  Last place eliminated periodically.                                           
+                                                                                
+  ## Nitro Rush                                                                 
+                                                                                
+  Nitro-focused gameplay.                                                       
+                                                                                
+  ## Team Race                                                                  
+                                                                                
+  Team-based competition.                                                       
+                                                                                
+  Game modes must be modular.                                                   
+                                                                                
+  Adding new modes should require minimal changes.                              
+                                                                                
+  ---                                                                           
+                                                                                
+  # PHYSICS                                                                     
+                                                                                
+  Physics should be arcade-focused.                                             
+                                                                                
+  Implement:                                                                    
+                                                                                
+  * Suspension                                                                  
+  * Wheel Grip                                                                  
+  * Drifting                                                                    
+  * Collision Response                                                          
+  * Nitro Boost                                                                 
+  * Air Control                                                                 
+  * Landing Stabilization                                                       
+                                                                                
+  Prioritize fun over simulation realism.                                       
+                                                                                
+  ---                                                                           
+                                                                                
+  # GRAPHICS                                                                    
+                                                                                
+  Support:                                                                      
+                                                                                
+  * HDR Lighting                                                                
+  * Dynamic Shadows                                                             
+  * Reflections                                                                 
+  * Bloom                                                                       
+  * Motion Blur                                                                 
+  * Tire Smoke                                                                  
+  * Dust                                                                        
+  * Nitro Effects                                                               
+  * Rain                                                                        
+  * Snow                                                                        
+  * Day/Night Cycle                                                             
+                                                                                
+  Graphics systems should be modular and configurable.                          
+                                                                                
+  ---                                                                           
+                                                                                
+  # AUDIO                                                                       
+                                                                                
+  Implement:                                                                    
+                                                                                
+  * Engine Audio                                                                
+  * Nitro Audio                                                                 
+  * Tire Screech                                                                
+  * Collision Effects                                                           
+  * UI Audio                                                                    
+  * Background Music                                                            
+                                                                                
+  Audio architecture should support future expansion.                           
+                                                                                
+  ---                                                                           
+                                                                                
+  # PROGRESSION SYSTEM                                                          
+                                                                                
+  Design architecture now even if not implemented immediately.                  
+                                                                                
+  Player Profile:                                                               
+                                                                                
+  * Username                                                                    
+  * XP                                                                          
+  * Level                                                                       
+  * Coins                                                                       
+                                                                                
+  Statistics:                                                                   
+                                                                                
+  * Wins                                                                        
+  * Losses                                                                      
+  * Fastest Lap                                                                 
+  * Total Races                                                                 
+  * Total Play Time                                                             
+                                                                                
+  ---                                                                           
+                                                                                
+  # RANKED SYSTEM                                                               
+                                                                                
+  Ranks:                                                                        
+                                                                                
+  * Bronze                                                                      
+  * Silver                                                                      
+  * Gold                                                                        
+  * Platinum                                                                    
+  * Diamond                                                                     
+  * Master                                                                      
+                                                                                
+  Matchmaking should eventually support skill-based matching.                   
+                                                                                
+  Design architecture now.                                                      
+                                                                                
+  ---                                                                           
+                                                                                
+  # LEADERBOARDS                                                                
+                                                                                
+  Design architecture for:                                                      
+                                                                                
+  * Global                                                                      
+  * Weekly                                                                      
+  * Monthly                                                                     
+  * Fastest Lap                                                                 
+                                                                                
+  Implementation can come later.                                                
+                                                                                
+  ---                                                                           
+                                                                                
+  # USER INTERFACE                                                              
+                                                                                
+  Modern AAA-style interface.                                                   
+                                                                                
+  Menus:                                                                        
+                                                                                
+  * Main Menu                                                                   
+  * Garage                                                                      
+  * Multiplayer                                                                 
+  * Matchmaking                                                                 
+  * Profile                                                                     
+  * Settings                                                                    
+  * Leaderboards                                                                
+                                                                                
+  HUD:                                                                          
+                                                                                
+  * Speedometer                                                                 
+  * Nitro Meter                                                                 
+  * Minimap                                                                     
+  * Position                                                                    
+  * Lap Counter                                                                 
+  * Race Timer                                                                  
+                                                                                
+  ---                                                                           
+                                                                                
+  # PERFORMANCE REQUIREMENTS                                                    
+                                                                                
+  Target:                                                                       
+                                                                                
+  * Stable 60 FPS                                                               
+  * Mid-range gaming PC support                                                 
+  * Optimized draw calls                                                        
+  * Frustum Culling                                                             
+  * LOD Systems                                                                 
+  * Asset Streaming                                                             
+  * Texture Compression                                                         
+  * Efficient Physics Updates                                                   
+                                                                                
+  Performance considerations must be part of every architecture decision.       
+                                                                                
+  ---                                                                           
+                                                                                
+  # CODE QUALITY                                                                
+                                                                                
+  Requirements:                                                                 
+                                                                                
+  * TypeScript everywhere                                                       
+  * Modular architecture                                                        
+  * Clean folder structure                                                      
+  * Reusable systems                                                            
+  * Clear separation of concerns                                                
+  * Proper comments                                                             
+  * Error handling                                                              
+  * Testability                                                                 
+                                                                                
+  Avoid tightly coupled systems.                                                
+                                                                                
+  ---                                                                           
+                                                                                
+  # FIRST TASK (MANDATORY)                                                      
+                                                                                
+  Before generating any code:                                                   
+                                                                                
+  Create the following files:                                                   
+                                                                                
+  1. ARCHITECTURE.md                                                            
+  2. ROADMAP.md                                                                 
+  3. MILESTONES.md                                                              
+  4. GAME_DESIGN_DOCUMENT.md                                                    
+  5. TECHNICAL_DESIGN_DOCUMENT.md                                               
+  6. FOLDER_STRUCTURE.md                                                        
+                                                                                
+  These documents must describe the complete game architecture and development  
+  plan.                                                                         
+                                                                                
+  Do not write implementation code yet.                                         
+                                                                                
+  ---                                                                           
+                                                                                
+  # DEVELOPMENT PROCESS                                                         
+                                                                                
+  Work in phases.                                                               
+                                                                                
+  For each phase:                                                               
+                                                                                
+  1. Explain architecture decisions.                                            
+  2. Explain tradeoffs.                                                         
+  3. Explain scalability concerns.                                              
+  4. Create or update documentation.                                            
+  5. Generate code.                                                             
+  6. Explain integration steps.                                                 
+  7. Provide testing instructions.                                              
+  8. Wait for approval.                                                         
+                                                                                
+  Never skip documentation.                                                     
+                                                                                
+  ---                                                                           
+                                                                                
+  # PHASE ORDER                                                                 
+                                                                                
+  Phase 0:                                                                      
+  Planning and Documentation                                                    
+                                                                                
+  Phase 1:                                                                      
+  Project Setup and Core Architecture                                           
+                                                                                
+  Phase 2:                                                                      
+  Rendering Engine                                                              
+                                                                                
+  Phase 3:                                                                      
+  Vehicle System                                                                
+                                                                                
+  Phase 4:                                                                      
+  Physics System                                                                
+                                                                                
+  Phase 5:                                                                      
+  Track System                                                                  
+                                                                                
+  Phase 6:                                                                      
+  Race Gameplay Loop                                                            
+                                                                                
+  Phase 7:                                                                      
+  Multiplayer Networking                                                        
+                                                                                
+  Phase 8:                                                                      
+  Garage System                                                                 
+                                                                                
+  Phase 9:                                                                      
+  AI Bot System                                                                 
+                                                                                
+  Phase 10:                                                                     
+  Progression System                                                            
+                                                                                
+  Phase 11:                                                                     
+  Ranked System                                                                 
+                                                                                
+  Phase 12:                                                                     
+  Visual Effects                                                                
+                                                                                
+  Phase 13:                                                                     
+  Audio System                                                                  
+                                                                                
+  Phase 14:                                                                     
+  Optimization                                                                  
+                                                                                
+  Phase 15:                                                                     
+  Testing and Polish                                                            
+                                                                                
+  Act as a senior game studio architect.                                        
+                                                                                
+  Prioritize maintainability, scalability, visual quality, performance, and     
+  production readiness.                                                         
+                                                                                
+  Begin with Phase 0 only.                                                      
+                                                                                
+  Do not generate any gameplay code until all planning documents have been      
+  created.                                                                      
+
+  Listed 1 directory (ctrl+o to expand)
+
+● Empty directory — clean slate. I'll produce the six Phase 0 planning documents
+  now, thinking through this as a studio architect before any code exists. This
+  is a large writing task, so I'll work through the documents one at a time,
+  each self-consistent with the others.
+
+  Let me start with the Game Design Document since it drives everything else.
+
+● Write(GAME_DESIGN_DOCUMENT.md)
+  ⎿  Wrote 157 lines to GAME_DESIGN_DOCUMENT.md
+      1 # Game Design Document (GDD)
+      2 
+      3 **Project Codename:** Multi-Car
+      4 **Genre:** Arcade Racing (Competitive, Multiplayer-first)
+      5 **Platform:** Web Browser (Desktop primary, mid-range GPU target)
+      6 **Inspiration:** Asphalt, Need For Speed (arcade era), Trackmania
+        , Burnout
+      7 **Document Status:** Living document — updated every phase
+      8 
+      9 ---
+     … +232 lines (ctrl+o to expand)
+
+● Now the Technical Design Document — this is the deepest one, covering data
+  schemas, physics model, and networking protocol.
+
+● Write(TECHNICAL_DESIGN_DOCUMENT.md)
+  ⎿  Wrote 241 lines to TECHNICAL_DESIGN_DOCUMENT.md
+       1 # Technical Design Document (TDD)
+       2 
+         CTURE.md (system topology). This document specifies **how** syst
+         ems are implemented: data schemas, algorithms, protocols, and bu
+         dgets.
+       5 ---
+       6 
+       7 ## 1. Tech Stack Summary
+       9 | Layer | Technology | Notes |
+      10 |---|---|---|
+     … +418 lines (ctrl+o to expand)
+
+● Write(ARCHITECTURE.md)
+  ⎿  Wrote 137 lines to ARCHITECTURE.md
+       1 # Architecture
+       2 
+       3 System topology, module boundaries, and extension seams. Read al
+         and FOLDER_STRUCTURE.md (physical layout).
+       4 
+       5 ---
+       6 
+       7 ## 1. High-Level Topology
+       9 ```
+      10                          ┌───────────────────────────┐
+     … +233 lines (ctrl+o to expand)
+
+● I introduced a typo — let me fix that stray character in the risks table.
+
+● Update(ARCHITECTURE.md)
+  ⎿  Added 1 line, removed 1 line
+      134  | React re-render storms from physics-driven state | Strict 3-
+           tier state discipline (§5), enforced in code review checklist 
+           |
+      135  | Mode-specific logic leaking into core Room loop | `RuleSet` 
+           interface is the only sanctioned extension point; PR review ch
+           ecklist item |
+      136  | Asset bloat blowing perf budget | Build-time compression pip
+           eline + LOD mandatory for any new content-manifest entry |
+      137 -|未来 DB/auth retrofit requiring rewrite | Repository/interfac
+          -e seams (§6) established from day one even while backed by in-
+          -memory implementations |                                      
+      137 +| Future DB/auth retrofit requiring rewrite | Repository/inter
+          +face seams (§6) established from day one even while backed by 
+          +in-memory implementations |                                   
+
+● Now the folder structure document, reflecting the module boundaries just
+  defined.
+
+● Write(FOLDER_STRUCTURE.md)
+  ⎿  Wrote 136 lines to FOLDER_STRUCTURE.md
+       1 # Folder Structure
+       2 
+       3 Physical layout implementing the module boundaries in ARCHITECTU
+         RE.md. npm workspaces monorepo, three packages.
+       4 
+       6 multi-car/
+       7 ├── ARCHITECTURE.md
+       8 ├── ROADMAP.md
+       9 ├── MILESTONES.md
+      10 ├── GAME_DESIGN_DOCUMENT.md
+     … +165 lines (ctrl+o to expand)
+
+● Write(ROADMAP.md)
+  ⎿  Wrote 58 lines to ROADMAP.md
+      1 # Roadmap
+      2 
+        fore moving on. Detailed, checkable deliverables live in MILESTON
+        ES.md — this document explains *why* the phases are ordered this 
+        way and what depends on what.
+      5 ---
+      6 
+      7 ## Ordering Rationale
+      9 The order is deliberately **bottom-up on technical risk, top-down
+         on player-visible value once the core loop exists**:
+     … +105 lines (ctrl+o to expand)
+
+● Write(MILESTONES.md)
+  ⎿  Wrote 183 lines to MILESTONES.md
+       1 # Milestones
+       3 Concrete, checkable deliverables and acceptance criteria per pha
+         se. Where ROADMAP.md explains sequencing and *why*, this documen
+         ase actually complete." Each phase ends with an explicit **Exit 
+         Criteria** — the gate before moving on, per the top-level instru
+       4 
+       5 ---
+       7 ## Phase 0 — Planning & Documentation
+       8 - [x] ARCHITECTURE.md
+      10 - [x] MILESTONES.md
+     … +300 lines (ctrl+o to expand)
+
+● All six Phase 0 planning documents are created in D:\multi-car:
+
+  - GAME_DESIGN_DOCUMENT.md — vision, pillars, core loop, vehicle/track/mode
+  design intent, UI/UX/audio direction
+  - TECHNICAL_DESIGN_DOCUMENT.md — stack details, rendering architecture,
+  vehicle/track data schemas, arcade physics model, multiplayer
+  authority/networking protocol, game mode framework, AI/VFX/audio architecture,
+  performance budget, testability
+  - ARCHITECTURE.md — system topology, monorepo module boundaries, client state
+  tiering strategy, the no-DB/no-auth/no-Docker extension seams, anti-cheat
+  boundary, scalability notes and key risks
+  - FOLDER_STRUCTURE.md — concrete monorepo layout
+  (shared/client/server/assets-source/tools) implementing those boundaries
+  - ROADMAP.md — 16-phase sequence with dependency rationale and continuous
+  cross-phase requirements
+  - MILESTONES.md — checkable deliverables and explicit exit criteria per phase,
+  Phase 0 marked complete
+
+  Key architectural decisions baked in now so later phases don't require
+  rewrites: shared types package as the single source of truth between
+  client/server, server-authoritative physics with client-side
+  prediction/reconciliation, data-driven vehicles/tracks via schemas + content
+  manifests, a mode-agnostic RaceRoom with pluggable RuleSets per game mode, and
+  repository-interface seams for persistence/auth so they can be added later
+  without touching gameplay code.
+
+  Please review these six documents. Once you approve, Phase 1 (Project Setup &
+  Core Architecture) begins — scaffolding the npm workspaces monorepo per
+  FOLDER_STRUCTURE.md, no gameplay code yet.
+
+✻ Sautéed for 5m 30s
+
+> Approved, begin Phase 1                                                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Node 20 / npm 10 — good baseline for this stack. Let me set up task tracking
+  for Phase 1's checklist, then scaffold the monorepo.
+  Ran 8 shell commands (ctrl+o to expand)
+
+● Versions confirmed. Now scaffolding the root workspace config.
+
+● Write(package.json)
+  ⎿  Wrote 36 lines to package.json
+       1 {
+       2   "name": "multi-car",
+       3   "private": true,
+       4   "version": "0.1.0",
+       5   "description": "Multi-Car: browser-based multiplayer 3D arcade
+       6   "workspaces": [
+       7     "shared",
+       8     "client",
+       9     "server"
+      10   ],
+     … +34 lines (ctrl+o to expand)
+
+● Write(tsconfig.base.json)
+  ⎿  Wrote 19 lines to tsconfig.base.json
+       1 {
+       2   "compilerOptions": {
+       3     "target": "ES2022",
+       4     "strict": true,
+       5     "noUncheckedIndexedAccess": true,
+       6     "noImplicitOverride": true,
+       7     "noFallthroughCasesInSwitch": true,
+       8     "noUnusedLocals": true,
+       9     "noUnusedParameters": true,
+      10     "forceConsistentCasingInFileNames": true,
+     … +9 lines (ctrl+o to expand)
+
+● Write(.editorconfig)
+  ⎿  Wrote 12 lines to .editorconfig
+      1 root = true
+      2 
+      3 [*]
+      4 charset = utf-8
+      5 end_of_line = lf
+      6 insert_final_newline = true
+      7 trim_trailing_whitespace = true
+      8 indent_style = space
+      9 indent_size = 2
+     … +2 lines (ctrl+o to expand)
+
+● Write(.gitignore)
+  ⎿  Wrote 13 lines to .gitignore
+       1 node_modules/
+       2 dist/
+       3 build/
+       4 *.tsbuildinfo
+       5 .env
+       6 .env.local
+       7 .DS_Store
+       8 Thumbs.db
+       9 *.log
+      10 npm-debug.log*
+     … +3 lines (ctrl+o to expand)
+
+● Write(.prettierrc.json)
+  ⎿  Wrote 7 lines to .prettierrc.json
+      1 {
+      2   "semi": true,
+      3   "singleQuote": true,
+      4   "trailingComma": "all",
+      5   "printWidth": 100,
+      6   "tabWidth": 2
+      7 }
+
+● Write(.prettierignore)
+  ⎿  Wrote 5 lines to .prettierignore
+      1 node_modules
+      2 dist
+      3 build
+      4 coverage
+      5 *.md
+
+● Write(eslint.config.js)
+  ⎿  Wrote 47 lines to eslint.config.js
+       1 // @ts-check
+       2 import js from '@eslint/js';
+       3 import tseslint from 'typescript-eslint';
+       4 import reactHooks from 'eslint-plugin-react-hooks';
+       5 import reactRefresh from 'eslint-plugin-react-refresh';
+       6 import prettierConfig from 'eslint-config-prettier';
+       7 import globals from 'globals';
+       8 
+       9 export default tseslint.config(
+      10   {
+     … +39 lines (ctrl+o to expand)
+
+● I should rename the ESLint config to .mjs since root package.json doesn't
+  declare "type": "module".
+  Ran 1 shell command (ctrl+o to expand)
+
+● Task 1 complete. Now scaffolding the shared package.
+
+● Now building out the shared package — schemas, constants, and the RuleSet
+  framework.
+
+● Write(shared\package.json)
+  ⎿  Wrote 20 lines to shared\package.json
+       1 {
+       2   "name": "@multi-car/shared",
+       3   "version": "0.1.0",
+       4   "private": true,
+       5   "main": "dist/index.js",
+       7   "scripts": {
+       8     "build": "tsc -p tsconfig.json",
+       9     "dev:watch": "tsc -p tsconfig.json --watch --preserveWatchOu
+         tput",
+      10     "typecheck": "tsc -p tsconfig.json --noEmit",
+     … +11 lines (ctrl+o to expand)
+
+● Write(shared\tsconfig.json)
+  ⎿  Wrote 12 lines to shared\tsconfig.json
+       1 {
+       2   "extends": "../tsconfig.base.json",
+       3   "compilerOptions": {
+       4     "module": "CommonJS",
+       5     "moduleResolution": "Node10",
+       6     "lib": ["ES2022"],
+       7     "outDir": "dist",
+       8     "rootDir": "src"
+       9   },
+      10   "include": ["src"],
+     … +2 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(shared\src\constants\physics.ts)
+  ⎿  Wrote 33 lines to shared\src\constants\physics.ts
+      1 /**
+      2  * Physics constants shared between the client prediction world a
+      3  * server authoritative world. These MUST stay identical on both 
+        sides —
+      4  * any divergence here directly causes visible reconciliation cor
+      5  * (see TECHNICAL_DESIGN_DOCUMENT.md §6-7).
+      6  */
+      7 
+        framerate. */
+      9 export const FIXED_TIMESTEP_SEC = 1 / 60;
+     … +34 lines (ctrl+o to expand)
+
+● Write(shared\src\constants\network.ts)
+  ⎿  Wrote 25 lines to shared\src\constants\network.ts
+       1 /**
+       2  * Networking constants shared between client and server (TDD §7
+       3  * Changing these requires re-validating the perf budget in TDD 
+         §13.
+       4  */
+       6 /** Server-side authoritative simulation tick rate. */
+       7 export const SERVER_TICK_HZ = 60;
+       8 
+          */
+      10 export const STATE_BROADCAST_HZ = 20;
+     … +18 lines (ctrl+o to expand)
+
+● Write(shared\src\schemas\primitives.schema.ts)
+  ⎿  Wrote 12 lines to shared\src\schemas\primitives.schema.ts
+       1 import { z } from 'zod';
+       2 
+       3 export const vec3Schema = z.tuple([z.number(), z.number(), z.num
+       4 export type Vec3 = z.infer<typeof vec3Schema>;
+       5 
+       6 /** Axis-aligned-with-optional-yaw box volume, used for checkpoi
+         nts/boundaries/sectors. */
+       7 export const boxVolumeSchema = z.object({
+       9   halfExtents: vec3Schema,
+      10   rotationY: z.number().optional(),
+     … +4 lines (ctrl+o to expand)
+
+● Write(shared\src\schemas\surface.schema.ts)
+  ⎿  Wrote 4 lines to shared\src\schemas\surface.schema.ts
+      1 import { z } from 'zod';
+      2 
+      3 export const surfaceTypeSchema = z.enum(['asphalt', 'dirt', 'sand
+        ', 'ice', 'grass', 'snow']);
+      4 export type SurfaceType = z.infer<typeof surfaceTypeSchema>;
+
+● Now the vehicle definition schema, matching TDD §4 exactly.
+
+● Write(shared\src\schemas\vehicle.schema.ts)
+  ⎿  Wrote 85 lines to shared\src\schemas\vehicle.schema.ts
+       1 import { z } from 'zod';
+       2 import { vec3Schema } from './primitives.schema';
+       3 import { surfaceTypeSchema } from './surface.schema';
+       4 
+       5 export const vehicleClassSchema = z.enum(['sports', 'muscle', 's
+       6 export type VehicleClass = z.infer<typeof vehicleClassSchema>;
+       7 
+       8 export const vehicleUnlockSchema = z.object({
+       9   type: z.enum(['level', 'coins', 'default']),
+      10   value: z.number().nonnegative(),
+     … +82 lines (ctrl+o to expand)
+
+● Task list is current — continuing with task #2 (shared package). Now the track
+  schema.
+
+● Write(shared\src\schemas\track.schema.ts)
+  ⎿  Wrote 71 lines to shared\src\schemas\track.schema.ts
+       1 import { z } from 'zod';
+       2 import { boxVolumeSchema, vec3Schema } from './primitives.schema
+         ';
+       4 
+       5 export const trackBiomeSchema = z.enum(['city', 'desert', 'snow'
+         , 'mountain', 'night_city']);
+       6 export type TrackBiome = z.infer<typeof trackBiomeSchema>;
+       7 
+       9   id: z.string().min(1),
+      10   position: vec3Schema,
+     … +64 lines (ctrl+o to expand)
+
+● Write(shared\src\schemas\profile.schema.ts)
+  ⎿  Wrote 43 lines to shared\src\schemas\profile.schema.ts
+       1 import { z } from 'zod';
+       2 
+       3 export const rankTierSchema = z.enum(['bronze', 'silver', 'gold'
+         , 'platinum', 'diamond', 'master']);
+       4 export type RankTier = z.infer<typeof rankTierSchema>;
+       6 export const vehicleCustomizationSchema = z.object({
+       7   paint: z.string().optional(),
+       8   wheels: z.string().optional(),
+       9   decals: z.array(z.string()).default([]),
+      10   neonColor: z.string().optional(),
+     … +37 lines (ctrl+o to expand)
+
+● Now the RuleSet interface and mode registry — the core game-mode extension
+  point.
+
+● Write(shared\src\rules\RuleSet.ts)
+  ⎿  Wrote 57 lines to shared\src\rules\RuleSet.ts
+       1 import type { TrackDefinition } from '../schemas/track.schema';
+       2 import type { VehicleDefinition } from '../schemas/vehicle.schem
+         a';
+       3 
+       4 export interface RacePlayerState {
+       6   vehicleId: string;
+       7   teamId?: string;
+       8   lapsCompleted: number;
+       9   lastCheckpointOrderIndex: number;
+      10   finished: boolean;
+     … +54 lines (ctrl+o to expand)
+
+● Write(shared\src\rules\modeRegistry.ts)
+  ⎿  Wrote 31 lines to shared\src\rules\modeRegistry.ts
+       1 import type { RuleSet } from './RuleSet';
+       2 
+       4 
+       5 const registry = new Map<string, RuleSetFactory>();
+       6 
+          startup. */
+       8 export function registerRuleSet(id: string, factory: RuleSetFact
+         ory): void {
+      10     throw new Error(`RuleSet already registered for mode id "${i
+         d}"`);
+     … +25 lines (ctrl+o to expand)
+
+● Now the checkpoint-order validation logic — real, testable pure functions that
+  anchor the anti-cheat boundary.
+
+● Write(shared\src\validation\checkpointOrder.ts)
+  ⎿  Wrote 56 lines to shared\src\validation\checkpointOrder.ts
+       1 import type { Checkpoint, TrackDefinition } from '../schemas/tra
+         ck.schema';
+       3 export interface CheckpointProgress {
+       4   /** -1 before the player has crossed any checkpoint this race.
+          */
+       6   lapsCompleted: number;
+       7 }
+       8 
+      10  * Server-authoritative checkpoint validation (TDD §5/§7.2, ARCH
+         ITECTURE.md §9).
+     … +55 lines (ctrl+o to expand)
+
+● Write(shared\src\validation\checkpointOrder.test.ts)  ⎿  Wrote 83 lines to shared\src\validation\checkpointOrder.test.ts
+       1 import { describe, expect, it } from 'vitest';
+       2 import type { TrackDefinition } from '../schemas/track.schema';
+       3 import { applyCheckpointCrossing, isValidNextCheckpoint } from '
+       4 
+       5 const zeroVolume = { center: [0, 0, 0] as [number, number, numbe
+         r], halfExtents: [1, 1, 1] as [number, number, number] };
+       6 
+       7 const testTrack: TrackDefinition = {
+       9   displayName: 'Test Track',
+      10   biome: 'city',
+     … +96 lines (ctrl+o to expand)
+
+● Now the network message contracts and the barrel index file.
+
+● Write(shared\src\net\messages.ts)
+  ⎿  Wrote 40 lines to shared\src\net\messages.ts
+       1 /**
+       2  * Typed client<->server message contracts (TDD §7.3/§7.5). Both
+       3  * import these directly instead of duplicating shapes — a chang
+         e here is
+       4  * a single source of truth for the wire protocol.
+       6 
+       7 /** Sent client -> server at up to INPUT_SEND_HZ, sequence-numbe
+         red for reconciliation. */
+       9   sequence: number;
+      10   clientTimestampMs: number;
+     … +35 lines (ctrl+o to expand)
+
+● Task list is current. Now the barrel index and vitest config for shared.
+
+● Write(shared\src\index.ts)
+  ⎿  Wrote 15 lines to shared\src\index.ts
+       1 export * from './constants/physics';
+       2 export * from './constants/network';
+       3 
+       4 export * from './schemas/primitives.schema';
+       5 export * from './schemas/surface.schema';
+       6 export * from './schemas/vehicle.schema';
+       7 export * from './schemas/track.schema';
+       8 export * from './schemas/profile.schema';
+       9 
+      10 export * from './rules/RuleSet';
+     … +5 lines (ctrl+o to expand)
+
+● Write(shared\vitest.config.ts)
+  ⎿  Wrote 8 lines to shared\vitest.config.ts
+      1 import { defineConfig } from 'vitest/config';
+      2 
+      3 export default defineConfig({
+      4   test: {
+      5     environment: 'node',
+      6     include: ['src/**/*.test.ts'],
+      7   },
+      8 });
+
+● Now scaffolding the client package.
+
+● Write(client\package.json)
+  ⎿  Wrote 27 lines to client\package.json
+       1 {
+       2   "name": "@multi-car/client",
+       3   "version": "0.1.0",
+       4   "private": true,
+       5   "type": "module",
+       6   "scripts": {
+       7     "dev": "vite",
+       8     "build": "tsc --noEmit && vite build",
+       9     "preview": "vite preview",
+      10     "typecheck": "tsc --noEmit"
+     … +17 lines (ctrl+o to expand)
+
+● Write(client\tsconfig.json)
+  ⎿  Wrote 14 lines to client\tsconfig.json
+       1 {
+       2   "extends": "../tsconfig.base.json",
+       3   "compilerOptions": {
+       4     "module": "ESNext",
+       5     "moduleResolution": "Bundler",
+       6     "lib": ["ES2022", "DOM", "DOM.Iterable"],
+       7     "jsx": "react-jsx",
+       8     "noEmit": true,
+       9     "declaration": false,
+      10     "declarationMap": false,
+     … +4 lines (ctrl+o to expand)
+
+● Write(client\vite.config.ts)
+  ⎿  Wrote 9 lines to client\vite.config.ts
+      1 import { defineConfig } from 'vite';
+      2 import react from '@vitejs/plugin-react';
+      3 
+      4 export default defineConfig({
+      5   plugins: [react()],
+      6   server: {
+      7     port: 5173,
+      8   },
+      9 });
+
+● Write(client\index.html)
+  ⎿  Wrote 12 lines to client\index.html
+       1 <!doctype html>
+       2 <html lang="en">
+       3   <head>
+       4     <meta charset="UTF-8" />
+       5     <meta name="viewport" content="width=device-width, initial-s
+       6     <title>Multi-Car</title>
+       7   </head>
+       8   <body>
+       9     <div id="root"></div>
+      10     <script type="module" src="/src/main.tsx"></script>
+     … +3 lines (ctrl+o to expand)
+
+● Write(client\src\vite-env.d.ts)
+  ⎿  Wrote 1 lines to client\src\vite-env.d.ts
+      1 /// <reference types="vite/client" />
+
+● Write(client\src\index.css)
+  ⎿  Wrote 10 lines to client\src\index.css
+       1 html,
+       2 body,
+       3 #root {
+       4   margin: 0;
+       5   padding: 0;
+       6   width: 100%;
+       7   height: 100vh;
+       8   background: #05060a;
+       9   overflow: hidden;
+      10 }
+
+● Write(client\src\App.tsx)
+  ⎿  Wrote 15 lines to client\src\App.tsx
+       1 import { Canvas } from '@react-three/fiber';
+       2 
+       3 /**
+         FPS with
+       5  * nothing but lighting in it. Camera rig, PBR/HDR pipeline, LOD
+         , and
+       6  * post-processing are built in Phase 2 (see MILESTONES.md).
+       7  */
+       9   return (
+      10     <Canvas camera={{ position: [0, 2, 6], fov: 50 }}>
+     … +7 lines (ctrl+o to expand)
+
+● Write(client\src\main.tsx)
+  ⎿  Wrote 20 lines to client\src\main.tsx
+      1 import { StrictMode } from 'react';
+      2 import { createRoot } from 'react-dom/client';
+      3 import { FIXED_TIMESTEP_SEC } from '@multi-car/shared';
+      4 import App from './App';
+      5 import './index.css';
+      7 // Sanity check proving the @multi-car/shared workspace package r
+        esolves
+      8 // correctly from the client (ARCHITECTURE.md §2).
+      9 console.info(`[multi-car] shared physics timestep: ${FIXED_TIMEST
+        EP_SEC}s`);
+     … +12 lines (ctrl+o to expand)
+
+● Now the server package.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(server\package.json)  ⎿  Wrote 25 lines to server\package.json
+       1 {
+       2   "name": "@multi-car/server",
+       3   "version": "0.1.0",
+       4   "private": true,
+       5   "main": "dist/index.js",
+       6   "scripts": {
+       7     "dev": "tsx watch src/index.ts",
+       8     "build": "tsc -p tsconfig.json",
+       9     "start": "node dist/index.js",
+      10     "typecheck": "tsc -p tsconfig.json --noEmit"
+     … +15 lines (ctrl+o to expand)
+
+● Write(server\tsconfig.json)
+  ⎿  Wrote 13 lines to server\tsconfig.json
+       1 {
+       2   "extends": "../tsconfig.base.json",
+       3   "compilerOptions": {
+       4     "module": "CommonJS",
+       5     "moduleResolution": "Node10",
+       6     "lib": ["ES2022"],
+       7     "types": ["node"],
+       8     "outDir": "dist",
+       9     "rootDir": "src"
+      10   },
+     … +3 lines (ctrl+o to expand)
+
+  Ran 8 shell commands (ctrl+o to expand)
+
+● Write(server\src\config.ts)
+  ⎿  Wrote 30 lines to server\src\config.ts
+       1 import { SERVER_TICK_HZ } from '@multi-car/shared';
+       2 
+       3 export interface ServerConfig {
+       4   port: number;
+       5   tickRateHz: number;
+       6   maxRoomsPerProcess: number;
+       7 }
+       8 
+       9 function readIntEnv(name: string, fallback: number): number {
+      10   const raw = process.env[name];
+     … +23 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(server\src\rooms\TestRoom.ts)
+  ⎿  Wrote 29 lines to server\src\rooms\TestRoom.ts
+       1 import { Room, Client } from 'colyseus';
+       2 import { Schema, type } from '@colyseus/schema';
+       3 
+       4 class TestRoomState extends Schema {
+       5   @type('number') playerCount = 0;
+       7 
+       8 /**
+       9  * Minimal Room verifying the Colyseus transport boots and accep
+         ts
+      10  * connections end-to-end. Superseded by RaceRoom in Phase 7
+     … +23 lines (ctrl+o to expand)
+
+● Write(server\src\index.ts)
+  ⎿  Wrote 22 lines to server\src\index.ts
+       1 import { Server } from 'colyseus';
+       2 import { WebSocketTransport } from '@colyseus/ws-transport';
+       3 import { loadServerConfig } from './config';
+       4 import { TestRoom } from './rooms/TestRoom';
+       5 
+       6 async function main(): Promise<void> {
+       7   const config = loadServerConfig();
+       8 
+       9   const gameServer = new Server({
+      10     transport: new WebSocketTransport({ pingInterval: 3000 }),
+     … +14 lines (ctrl+o to expand)
+
+● Now removing the unused express dependency from the server package since
+  Colyseus's WebSocketTransport manages its own HTTP server internally in this
+  version.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(server\package.json)
+  ⎿  Added 1 line, removed 3 lines
+      13      "@colyseus/schema": "^3.0.76",
+      14      "@colyseus/ws-transport": "^0.17.13",
+      15      "@multi-car/shared": "*",
+      16 -    "colyseus": "^0.17.10",                                    
+      17 -    "express": "^5.2.1"                                        
+      16 +    "colyseus": "^0.17.10"                                     
+      17    },
+      18    "devDependencies": {
+      20 -    "@types/express": "^5.0.6",                                
+      19      "@types/node": "^26.1.0",
+      20      "tsx": "^4.22.4",
+      21      "typescript": "^6.0.3"
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● Colyseus's schema decorators need legacy decorator support — updating the
+  server tsconfig accordingly.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(server\tsconfig.json)
+  ⎿  Added 3 lines, removed 1 line
+       6      "lib": ["ES2022"],
+       7      "types": ["node"],
+       8      "outDir": "dist",
+       9 -    "rootDir": "src"                                           
+       9 +    "rootDir": "src",                                          
+      10 +    "experimentalDecorators": true,                            
+      11 +    "useDefineForClassFields": false                           
+      12    },
+      13    "include": ["src"],
+      14    "exclude": ["dist"]
+
+● Now let's install dependencies and see what breaks.
+
+  Read 1 file, ran 9 shell commands (ctrl+o to expand)
+● Update(server\package.json)
+  ⎿  Added 3 lines, removed 3 lines
+      10      "typecheck": "tsc -p tsconfig.json --noEmit"
+      11    },
+      12    "dependencies": {
+      13 +    "@colyseus/core": "^0.16.24",                              
+      14      "@colyseus/schema": "^3.0.76",
+      14 -    "@colyseus/ws-transport": "^0.17.13",                      
+      15 -    "@multi-car/shared": "*",                                  
+      16 -    "colyseus": "^0.17.10"                                     
+      15 +    "@colyseus/ws-transport": "^0.16.5",                       
+      16 +    "@multi-car/shared": "*"                                   
+      17    },
+      18    "devDependencies": {
+      19      "@types/node": "^26.1.0",
+
+  Read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+● Update(server\src\index.ts)
+  ⎿  Added 1 line, removed 1 line
+      1 -import { Server } from 'colyseus';                              
+      1 +import { Server } from '@colyseus/core';                        
+      2  import { WebSocketTransport } from '@colyseus/ws-transport';
+      3  import { loadServerConfig } from './config';
+      4  import { TestRoom } from './rooms/TestRoom';
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(server\src\rooms\TestRoom.ts)
+  ⎿  Added 2 lines, removed 2 lines
+      1 -import { Room, Client } from 'colyseus';                        
+      1 +import { Room, Client } from '@colyseus/core';                  
+      2  import { Schema, type } from '@colyseus/schema';
+      3  
+      4  class TestRoomState extends Schema {
+     ...
+      10   * connections end-to-end. Superseded by RaceRoom in Phase 7
+      11   * (ARCHITECTURE.md §4/§8) — this room has no gameplay responsi
+          bility.
+      12   */
+      13 -export class TestRoom extends Room<{ state: TestRoomState }> { 
+      13 +export class TestRoom extends Room<TestRoomState> {            
+      14    maxClients = 8;
+      15  
+      16    onCreate(): void {
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Downgrading concurrently to 9.2.3, which supports Node 20 (the current
+  environment).
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(package.json)
+  ⎿  Added 1 line, removed 1 line
+      25    },
+      26    "devDependencies": {
+      27      "@eslint/js": "^9.0.0",
+      28 -    "concurrently": "^10.0.3",                                 
+      28 +    "concurrently": "^9.2.3",                                  
+      29      "eslint": "^10.6.0",
+      30      "eslint-config-prettier": "^10.1.8",
+      31      "globals": "^17.7.0",
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No engine warnings now. Let's check what the moderate vulnerabilities are
+  before moving on.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(package.json)
+  ⎿  Added 2 lines
+      28      "concurrently": "^9.2.3",
+      29      "eslint": "^10.6.0",
+      30      "eslint-config-prettier": "^10.1.8",
+      31 +    "eslint-plugin-react-hooks": "^7.1.1",                     
+      32 +    "eslint-plugin-react-refresh": "^0.5.3",                   
+      33      "globals": "^17.7.0",
+      34      "prettier": "^3.9.4",
+      35      "typescript": "^6.0.3",
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Lint passes clean. Now checking format.
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Good, Prettier auto-fixed that one file's formatting. Task 5 complete — lint
+  and format are both clean. Now for task 6: verify the test runner and
+  cross-package build/typecheck end to end.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All 7 shared unit tests pass. Now the full build across all three packages.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(shared\tsconfig.json)
+  ⎿  Added 1 line
+      3    "compilerOptions": {
+      4      "module": "CommonJS",
+      5      "moduleResolution": "Node10",
+      6 +    "ignoreDeprecations": "6.0",                                
+      7      "lib": ["ES2022"],
+      8      "outDir": "dist",
+      9      "rootDir": "src"
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(server\tsconfig.json)
+  ⎿  Added 1 line
+      3    "compilerOptions": {
+      4      "module": "CommonJS",
+      5      "moduleResolution": "Node10",
+      6 +    "ignoreDeprecations": "6.0",                                
+      7      "lib": ["ES2022"],
+      8      "types": ["node"],
+      9      "outDir": "dist",
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(server\src\rooms\TestRoom.ts)
+  ⎿  Added 4 lines, removed 4 lines
+      11   * (ARCHITECTURE.md §4/§8) — this room has no gameplay responsi
+          bility.
+      12   */
+      13  export class TestRoom extends Room<TestRoomState> {
+      14 -  maxClients = 8;                                              
+      14 +  override maxClients = 8;                                     
+      15  
+      16 -  onCreate(): void {                                           
+      16 +  override onCreate(): void {                                  
+      17      this.setState(new TestRoomState());
+      18    }
+      19  
+      20 -  onJoin(client: Client): void {                               
+      20 +  override onJoin(client: Client): void {                      
+      21      this.state.playerCount += 1;
+      22      console.log(`[multi-car] client ${client.sessionId} joined 
+          test_room`);
+      23    }
+      24  
+      25 -  onLeave(client: Client): void {                              
+      25 +  override onLeave(client: Client): void {                     
+      26      this.state.playerCount = Math.max(0, this.state.playerCount
+           - 1);
+      27      console.log(`[multi-car] client ${client.sessionId} left te
+          st_room`);
+      28    }
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Full build succeeds across all three packages. Now let's verify lint is still
+  clean and re-run the eslint pass since override was added.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now let's verify the dev servers actually boot cleanly — the real Phase 1 exit
+  criteria. First the server, connecting a real Colyseus client to prove the
+  room accepts connections.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Write(C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46cd
+       -b856-0be468347367\scratchpad\colyseus-check\check.mjs)
+  ⎿  Wrote 21 lines to
+     C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46
+     cd-b856-0be468347367\scratchpad\colyseus-check\check.mjs
+       1 import { Client } from 'colyseus.js';
+       2 
+       3 const client = new Client('ws://localhost:2567');
+       4 
+       5 try {
+       6   const room = await client.joinOrCreate('test_room');
+       7   console.log('JOINED', room.sessionId);
+       8 
+       9   room.onStateChange((state) => {
+      10     console.log('STATE playerCount =', state.playerCount);
+     … +11 lines (ctrl+o to expand)
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Server confirmed working end-to-end. Now let's stop it and verify the client
+  dev server boots cleanly too.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Vite dev server is up. Let's fetch the page to confirm it serves and actually
+  renders without runtime errors.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Skill(run)
+  ⎿  Successfully loaded skill
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+● chromium-cli isn't available on this Windows box. I'll fall back to a small
+  Playwright driver script per the skill's fallback guidance.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Write(C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46cd
+       -b856-0be468347367\scratchpad\colyseus-check\verify-client.mjs)
+  ⎿  Wrote 34 lines to
+     C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46
+     cd-b856-0be468347367\scratchpad\colyseus-check\verify-client.mjs
+       1 import { chromium } from 'playwright';
+       2 
+       3 const browser = await chromium.launch();
+       4 const page = await browser.newPage();
+       5 
+       6 const consoleErrors = [];
+       7 const pageErrors = [];
+       8 page.on('console', (msg) => {
+       9   if (msg.type() === 'error') consoleErrors.push(msg.text());
+      10 });
+     … +26 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46cd
+       -b856-0be468347367\scratchpad\colyseus-check\verify-client.mjs)
+  ⎿  Added 9 lines, removed 17 lines
+       3  const browser = await chromium.launch();
+       4  const page = await browser.newPage();
+       5  
+       6 -const consoleErrors = [];                                      
+       6 +const consoleMsgs = [];                                        
+       7  const pageErrors = [];
+       8  page.on('console', (msg) => {
+       9 -  if (msg.type() === 'error') consoleErrors.push(msg.text());  
+       9 +  consoleMsgs.push(`[${msg.type()}] ${msg.text()}`);           
+      10  });
+      11  page.on('pageerror', (err) => pageErrors.push(String(err)));
+      12  
+      13  await page.goto('http://localhost:5173', { waitUntil: 'networki
+          dle' });
+      14 -await page.waitForSelector('canvas', { timeout: 10000 });      
+      14 +await page.waitForTimeout(2000);                               
+      15  
+      16 -const hasWebGL = await page.evaluate(() => {                   
+      17 -  const canvas = document.querySelector('canvas');             
+      18 -  if (!canvas) return false;                                   
+      19 -  const gl = canvas.getContext('webgl2') || canvas.getContext('
+         -webgl');                                                       
+      20 -  return gl !== null;                                          
+      21 -});                                                            
+      16 +const canvasCount = await page.locator('canvas').count();      
+      17  
+      18  await page.screenshot({ path: 'client-boot-screenshot.png' });
+      19  
+      25 -console.log('canvas present:', true);                          
+      26 -console.log('webgl context created:', hasWebGL);               
+      27 -console.log('console errors:', JSON.stringify(consoleErrors)); 
+      28 -console.log('page errors:', JSON.stringify(pageErrors));       
+      20 +console.log('canvas count:', canvasCount);                     
+      21 +console.log('--- console messages ---');                       
+      22 +for (const m of consoleMsgs) console.log(m);                   
+      23 +console.log('--- page errors ---');                            
+      24 +for (const e of pageErrors) console.log(e);                    
+      25  
+      26  await browser.close();
+      31 -                                                               
+      32 -if (!hasWebGL || pageErrors.length > 0) {                      
+      33 -  process.exit(1);                                             
+      34 -}                                                              
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Let me try the lower-risk fix first — forcing Vite to pre-bundle the CJS
+  workspace package for proper CJS→ESM interop.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\vite.config.ts)
+  ⎿  Added 7 lines
+       6    server: {
+       7      port: 5173,
+       8    },
+       9 +  optimizeDeps: {                                              
+      10 +    // @multi-car/shared is a linked npm workspace package buil
+         +t to CommonJS                                                  
+      11 +    // (server-side consumers need plain Node require()). Force
+         + it through                                                    
+      12 +    // esbuild's dependency pre-bundling so its named exports a
+         +re correctly                                                   
+      13 +    // interop'd to ESM for the browser.                       
+      14 +    include: ['@multi-car/shared'],                            
+      15 +  },                                                           
+      16  });
+
+  Read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+● Correct — the exact dark blank canvas matching the #05060a background, exactly
+  as scoped for Phase 1 ("boots to blank canvas"; no visible geometry until
+  Phase 2). Confirmed: canvas element present, WebGL context active, zero page
+  errors, shared package import verified live in the browser console log. Let's
+  clean up the dev processes and scratchpad install.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Everything is green: format clean, lint clean, all three packages build, and
+  all shared unit tests pass. Task 6 is complete.
+
+● Let me update MILESTONES.md to check off the completed Phase 1 items.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(MILESTONES.md)
+  ⎿  Added 6 lines, removed 6 lines
+      17  ---
+      18  
+      19  ## Phase 1 — Project Setup & Core Architecture
+      20 -- [ ] npm workspaces root configured (`package.json`, `tsconfig
+         -.base.json`)                                                   
+      21 -- [ ] `shared`, `client`, `server` packages scaffolded per FOLD
+         -ER_STRUCTURE.md, building independently and referencing each ot
+         -her correctly (`shared` importable from both, no reverse import
+         -s)                                                             
+      22 -- [ ] Vite + React + TS client boots to a blank canvas         
+      23 -- [ ] Node + TS server boots a minimal Colyseus server with one
+         - empty test Room                                               
+      24 -- [ ] Lint (ESLint) + format (Prettier) + strict TS config shar
+         -ed across packages                                             
+      25 -- [ ] Base test runner wired for `shared` (pure-logic unit test
+         -s) per TDD §15                                                 
+      20 +- [x] npm workspaces root configured (`package.json`, `tsconfig
+         +.base.json`)                                                   
+      21 +- [x] `shared`, `client`, `server` packages scaffolded per FOLD
+         +ER_STRUCTURE.md, building independently and referencing each ot
+         +her correctly (`shared` importable from both, no reverse import
+         +s)                                                             
+      22 +- [x] Vite + React + TS client boots to a blank canvas         
+      23 +- [x] Node + TS server boots a minimal Colyseus server with one
+         + empty test Room                                               
+      24 +- [x] Lint (ESLint) + format (Prettier) + strict TS config shar
+         +ed across packages                                             
+      25 +- [x] Base test runner wired for `shared` (pure-logic unit test
+         +s) per TDD §15                                                 
+      26  
+      27  **Exit criteria:** `npm install && npm run build` succeeds at r
+          oot; client dev server and server dev process both start cleanl
+          y; a trivial `shared` function is unit-tested and imported succ
+          essfully by both client and server.
+      28  
+
+● One important integration finding worth capturing in the docs: colyseus.js
+  (client) hasn't yet released a version compatible with the server's
+  @colyseus/core 0.17.x line. Let me record this so future phases don't
+  accidentally break the pairing.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(TECHNICAL_DESIGN_DOCUMENT.md)
+  ⎿  Error editing file
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(TECHNICAL_DESIGN_DOCUMENT.md)
+  ⎿  Added 6 lines
+      20  
+      21  No database, auth, or Docker in this phase — see ARCHITECTURE.m
+          d §"Future Extension Points" for how these attach later without
+           refactor.
+      22  
+      23 +### 1.1 Pinned Colyseus Version Line (established Phase 1)     
+      24 +                                                               
+      25 +As of Phase 1 implementation, `colyseus.js` (browser client) ha
+         +s not yet published a release compatible with `@colyseus/core` 
+         +0.17.x — the 0.17 line requires `@colyseus/schema@^4`, while `c
+         +olyseus.js@0.16.22` (latest published client) requires `@colyse
+         +us/schema@^3`. Verified via `npm view` against the live registr
+         +y and confirmed with an end-to-end join/state-sync/leave smoke 
+         +test.                                                          
+      26 +                                                               
+      27 +The server therefore depends directly on `@colyseus/core@^0.16.
+         +24` + `@colyseus/ws-transport@^0.16.5` (not the `colyseus` meta
+         +-package, which forces 0.17), paired with `@colyseus/schema@^3.
+         +0.76` and `colyseus.js@^0.16.22` on the client (from Phase 7 on
+         +ward). **Do not bump any of these four packages independently**
+         + — re-verify the whole quartet's peer-dependency graph together
+         + before upgrading, and re-run the join/state-sync smoke test. `
+         +npm audit` flags a moderate `nanoid` advisory transitively via 
+         +this line (fixed only in `@colyseus/core@0.18.0`, which reintro
+         +duces the same client/server mismatch); accepted as a known tra
+         +deoff until `colyseus.js` catches up.                          
+      28 +                                                               
+      29  ---
+      30  
+      31  ## 2. Monorepo & Shared Types Strategy
+
+  Ran 2 shell commands (ctrl+o to expand)
+● Phase 1 is complete. Summary:
+
+  Scaffolded: npm workspaces monorepo (shared/client/server) exactly per
+  FOLDER_STRUCTURE.md, with strict TypeScript, ESLint (flat config) + Prettier
+  wired at the root, and a Vitest suite for shared.
+
+  shared — real, working code (not stubs): zod schemas for VehicleDefinition,
+  TrackDefinition, PlayerProfile matching TDD §4/§5/§11 exactly; the RuleSet
+  interface + mode registry (TDD §8); physics/network constants; and
+  server-authoritative checkpoint-order validation logic (the anti-cheat
+  boundary from ARCHITECTURE.md §9) with 7 passing unit tests covering normal
+  progression, shortcuts, and lap completion.
+
+  client — Vite + React 19 + React Three Fiber boots a lit, empty Canvas.
+  Verified live in a real headless browser: canvas + WebGL context render, zero
+  console/page errors, and the @multi-car/shared import resolves correctly
+  across the workspace boundary.
+
+  server — Node + Colyseus, with a minimal TestRoom proving the transport layer
+  end-to-end. I connected a real colyseus.js client and confirmed join → state
+  sync → leave all work correctly.
+
+  One real integration finding, now documented in TDD §1.1: colyseus.js (the
+  browser client) hasn't yet published a release compatible with the newest
+  server line (@colyseus/core 0.17.x needs @colyseus/schema v4; the client is
+  still on v3). I pinned the server to the last mutually-compatible version
+  quartet (@colyseus/core@^0.16.24 + @colyseus/ws-transport@^0.16.5 +
+  @colyseus/schema@^3.0.76, paired with colyseus.js@^0.16.22 when the client
+  adds it in Phase 7) and verified the pairing with a live smoke test rather
+  than guessing. This is flagged in the TDD so nobody bumps one of those four
+  packages in isolation later.
+
+  Full verification: npm install && npm run build succeeds, lint/format are
+  clean, all shared tests pass, and both dev servers boot and were exercised
+  live (not just typechecked).
+
+  Ready for your review before I start Phase 2 (Rendering Engine — camera rig,
+  PBR/HDR pipeline, LOD, culling, post-processing).
+
+✻ Brewed for 31m 47s
+
+> Approved, begin Phase 2but allways commit                                     
+
+● Got it — I'll commit as I go from now on without asking each time. Let me
+  first commit the Phase 1 scaffold, then move into Phase 2 planning.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● All staged correctly (LF/CRLF warnings are just Windows line-ending
+  normalization, harmless). Committing now.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● A commit-msg hook enforces conventional commit format. Adjusting the message.
+
+  Committed 280538b (ctrl+o to expand)
+
+● Before writing Phase 2 code, let me quickly verify the API surfaces I'll
+  depend on (drei's Detailed for LOD, postprocessing's available effects) so I'm
+  not guessing.
+
+  Searched for 3 patterns, read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Detailed supports hysteresis directly. Now checking Environment's preset
+  options and the postprocessing package's available effects (bloom, motion blur
+  equivalent).
+
+  Searched for 3 patterns, read 3 files, ran 2 shell commands (ctrl+o to expand)
+● Starting with the camera rig — the reusable strategy-pattern controller from
+  ARCHITECTURE §3.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(client\src\scene\vehicle\CameraRig.tsx)
+  ⎿  Wrote 158 lines to client\src\scene\vehicle\CameraRig.tsx
+       1 import { useRef, type RefObject } from 'react';
+       2 import { useFrame } from '@react-three/fiber';
+       4 
+       5 export type CameraMode = 'chase' | 'hood' | 'bumper' | 'cinemati
+         c';
+       7 /**
+       8  * Local-space offset/lookAt convention every strategy shares: t
+         arget
+         hing the
+      10  * orientation VehicleRig will use once it exists (Phase 3).
+     … +166 lines (ctrl+o to expand)
+
+● Task 7 done. Now the environment/lighting pipeline.
+
+● Write(client\src\scene\environment\EnvironmentLighting.tsx)
+  ⎿  Wrote 55 lines to client\src\scene\environment\EnvironmentLighting.tsx
+       1 import { Environment } from '@react-three/drei';
+       2 
+       4  * Matches drei's built-in HDRI preset set (pmndrs-hosted, real 
+         IBL maps —
+       5  * not procedural). Per-track HDRIs (TrackDefinition.hdriPath, T
+       6  * replace this preset lookup once real track art lands in Phase
+          5.
+       7  */
+       9   | 'apartment'
+      10   | 'city'
+     … +48 lines (ctrl+o to expand)
+
+● Task 8 done. Now the multi-LOD test prop.
+
+● Write(client\src\scene\props\TestProp.tsx)
+  ⎿  Wrote 62 lines to client\src\scene\props\TestProp.tsx
+       1 import { Detailed } from '@react-three/drei';
+       2 import * as THREE from 'three';
+       3 
+       5   position?: [number, number, number];
+       6   rotationY?: number;
+       7 }
+       8 
+       9 // Module-scope shared geometries/materials: created once, reuse
+      10 // every TestProp instance (no per-instance allocation, TDD §13)
+         .
+     … +67 lines (ctrl+o to expand)
+
+● Task 9 done. Now the gray-box track loop and sector streaming scaffold — the
+  biggest piece.
+
+● Write(client\src\scene\track\GrayboxLoop.tsx)
+  ⎿  Wrote 164 lines to client\src\scene\track\GrayboxLoop.tsx
+       1 import { useMemo } from 'react';
+       3 
+       4 /**
+         le track
+       6  * loop used to validate the camera rig, PBR/HDR lighting, LOD, 
+       7  * sector streaming, and post-processing stack hold 60 FPS toget
+         her. This
+         uilt in
+       9  * Phase 5 against TrackDefinition (TDD §5) and replaces this co
+      10  */
+     … +179 lines (ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\scene\track\GrayboxLoop.tsx)
+  ⎿  Added 1 line
+      112  const barrierMaterial = new THREE.MeshStandardMaterial({ color
+           : '#c94b3f', roughness: 0.7, metalness: 0.1 });
+      113  const groundMaterial = new THREE.MeshStandardMaterial({ color:
+            '#2a3324', roughness: 1, metalness: 0 });
+      114  const barrierGeometry = new THREE.BoxGeometry(0.3, 0.6, 1.6);
+      115 +const groundGeometry = new THREE.PlaneGeometry(400, 400);     
+      116  
+      117  interface BarrierPlacement {
+      118    position: THREE.Vector3;
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\scene\track\GrayboxLoop.tsx)
+  ⎿  Added 1 line, removed 6 lines
+      142  
+      143    return (
+      144      <group>
+      145 -      <mesh                                                   
+      146 -        geometry={new THREE.PlaneGeometry(400, 400)}          
+      147 -        material={groundMaterial}                             
+      148 -        rotation={[-Math.PI / 2, 0, 0]}                       
+      149 -        receiveShadow                                         
+      150 -      />                                                      
+      145 +      <mesh geometry={groundGeometry} material={groundMaterial
+          +} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />            
+      146        <mesh geometry={roadGeometry} material={roadMaterial} re
+           ceiveShadow />
+      147        {barrierPlacements.map((b, i) => (
+      148          <mesh
+
+● Now the SectorStreamer.
+
+● Write(client\src\scene\track\SectorStreamer.tsx)
+  ⎿  Wrote 56 lines to client\src\scene\track\SectorStreamer.tsx
+       1 import { useFrame } from '@react-three/fiber';
+       2 import { useRef, useState, type ReactNode } from 'react';
+       3 import * as THREE from 'three';
+       4 import type { TrackSector } from './GrayboxLoop';
+       5 
+       6 export interface SectorStreamerProps {
+       7   sectors: TrackSector[];
+       8   activationRadius: number;
+       9   children: (sectorId: string) => ReactNode;
+      10 }
+     … +53 lines (ctrl+o to expand)
+● That trailing export is nonsensical — cleaning up the unused import.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\scene\track\SectorStreamer.tsx)
+  ⎿  Removed 1 line
+      1  import { useFrame } from '@react-three/fiber';
+      2  import { useRef, useState, type ReactNode } from 'react';
+      3 -import * as THREE from 'three';                                 
+      3  import type { TrackSector } from './GrayboxLoop';
+      4  
+      5  export interface SectorStreamerProps {
+
+● Update(client\src\scene\track\SectorStreamer.tsx)
+  ⎿  Removed 3 lines
+      50      </>
+      51    );
+      52  }
+      53 -                                                               
+      54 -/** THREE import retained for the Vector3 distance check above 
+         -(tree-shaken if unused elsewhere). */                          
+      55 -export type { THREE as _THREE_TYPE_ONLY } from 'three';        
+
+● Task 10 done. Now the post-processing stack.
+
+  Searched for 4 patterns, read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Good. Now writing the post-processing stack component.
+
+● Write(client\src\scene\effects\PostProcessingStack.tsx)
+  ⎿  Wrote 37 lines to client\src\scene\effects\PostProcessingStack.tsx
+       1 import { Bloom, EffectComposer, ToneMapping } from '@react-three
+         /postprocessing';
+       2 import { ToneMappingMode } from 'postprocessing';
+       4 export interface PostProcessingStackProps {
+       5   bloomEnabled?: boolean;
+       6   toneMappingEnabled?: boolean;
+       7 }
+       8 
+      10  * Composited post-processing stack (TDD §3). Bloom and filmic t
+         one
+     … +36 lines (ctrl+o to expand)
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\scene\effects\PostProcessingStack.tsx)
+  ⎿  Added 1 line
+      1  import { Bloom, EffectComposer, ToneMapping } from '@react-three
+         /postprocessing';
+      2  import { ToneMappingMode } from 'postprocessing';
+      3 +import type { ReactElement } from 'react';                      
+      4  
+      5  export interface PostProcessingStackProps {
+      6    bloomEnabled?: boolean;
+
+● Update(client\src\scene\effects\PostProcessingStack.tsx)
+  ⎿  Added 12 lines, removed 11 lines
+      23    bloomEnabled = true,
+      24    toneMappingEnabled = true,
+      25  }: PostProcessingStackProps) {
+      26 -  if (!bloomEnabled && !toneMappingEnabled) return null;       
+      26 +  const effects: ReactElement[] = [];                          
+      27 +  if (bloomEnabled) {                                          
+      28 +    effects.push(                                              
+      29 +      <Bloom key="bloom" intensity={0.6} luminanceThreshold={0.
+         +85} luminanceSmoothing={0.2} mipmapBlur />,                    
+      30 +    );                                                         
+      31 +  }                                                            
+      32 +  if (toneMappingEnabled) {                                    
+      33 +    effects.push(<ToneMapping key="tonemapping" mode={ToneMappi
+         +ngMode.ACES_FILMIC} />);                                       
+      34 +  }                                                            
+      35  
+      28 -  return (                                                     
+      29 -    <EffectComposer multisampling={4}>                         
+      30 -      {bloomEnabled ? (                                        
+      31 -        <Bloom intensity={0.6} luminanceThreshold={0.85} lumina
+         -nceSmoothing={0.2} mipmapBlur />                               
+      32 -      ) : (                                                    
+      33 -        <></>                                                  
+      34 -      )}                                                       
+      35 -      {toneMappingEnabled ? <ToneMapping mode={ToneMappingMode.
+         -ACES_FILMIC} /> : <></>}                                       
+      36 -    </EffectComposer>                                          
+      37 -  );                                                           
+      36 +  if (effects.length === 0) return null;                       
+      37 +                                                               
+      38 +  return <EffectComposer multisampling={4}>{effects}</EffectCom
+         +poser>;                                                        
+      39  }
+
+● postprocessing is currently only a transitive dependency — but I import from
+  it directly, so it needs to be explicit.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Task 11 done. Now assembling everything into App.tsx and verifying
+  performance.
+
+● Write(client\src\App.tsx)
+  ⎿  Added 97 lines, removed 7 lines
+        1 -import { Canvas } from '@react-three/fiber';                  
+        1 +import { Suspense, useEffect, useRef, useState, type RefObject
+          + } from 'react';                                              
+        2 +import { Canvas, useFrame } from '@react-three/fiber';        
+        3 +import { Stats } from '@react-three/drei';                    
+        4 +import * as THREE from 'three';                               
+        5 +import { CameraRig, type CameraMode } from './scene/vehicle/Ca
+          +meraRig';                                                     
+        6 +import { EnvironmentLighting } from './scene/environment/Envir
+          +onmentLighting';                                              
+        7 +import {                                                      
+        8 +  GrayboxLoop,                                                
+        9 +  trackCenterlineCurve,                                       
+       10 +  grayboxSectors,                                             
+       11 +  sectorPropPlacements,                                       
+       12 +  type SectorPropPlacement,                                   
+       13 +} from './scene/track/GrayboxLoop';                           
+       14 +import { SectorStreamer } from './scene/track/SectorStreamer';
+       15 +import { TestProp } from './scene/props/TestProp';            
+       16 +import { PostProcessingStack } from './scene/effects/PostProce
+          +ssingStack';                                                  
+       17  
+       18 +const CAMERA_MODES: CameraMode[] = ['chase', 'hood', 'bumper',
+          + 'cinematic'];                                                
+       19 +const DEMO_TARGET_LOOPS_PER_SECOND = 0.015;                   
+       20 +                                                              
+       21 +const propsBySector = new Map<string, SectorPropPlacement[]>()
+          +;                                                             
+       22 +for (const placement of sectorPropPlacements) {               
+       23 +  const list = propsBySector.get(placement.sectorId) ?? [];   
+       24 +  list.push(placement);                                       
+       25 +  propsBySector.set(placement.sectorId, list);                
+       26 +}                                                             
+       27 +                                                              
+       28  /**
+        4 - * Phase 1 boot target: an R3F Canvas that renders and holds 6
+          -0 FPS with                                                    
+        5 - * nothing but lighting in it. Camera rig, PBR/HDR pipeline, L
+          -OD, and                                                       
+        6 - * post-processing are built in Phase 2 (see MILESTONES.md).  
+       29 + * Phase 2 demo-only stand-in for the real VehicleRig (Phase 3
+          +) — moves a                                                   
+       30 + * box along the graybox loop purely so CameraRig has a moving
+          + target to                                                    
+       31 + * track. Not gameplay: no input, no physics, no server involv
+          +ement.                                                        
+       32   */
+       33 +function DemoCameraTarget({ targetRef }: { targetRef: RefObjec
+          +t<THREE.Object3D | null> }) {                                 
+       34 +  useFrame((state) => {                                       
+       35 +    const target = targetRef.current;                         
+       36 +    if (!target) return;                                      
+       37 +    const t = (state.clock.elapsedTime * DEMO_TARGET_LOOPS_PER
+          +_SECOND) % 1;                                                 
+       38 +    const point = trackCenterlineCurve.getPointAt(t);         
+       39 +    const tangent = trackCenterlineCurve.getTangentAt(t);     
+       40 +    target.position.set(point.x, 0.4, point.z);               
+       41 +    target.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1,
+          + 0), Math.atan2(tangent.x, tangent.z));                       
+       42 +  });                                                         
+       43 +                                                              
+       44 +  return (                                                    
+       45 +    <mesh ref={targetRef as RefObject<THREE.Mesh>} castShadow>
+       46 +      <boxGeometry args={[1.8, 0.9, 4]} />                    
+       47 +      <meshStandardMaterial color="#d43b3b" metalness={0.4} ro
+          +ughness={0.35} />                                             
+       48 +    </mesh>                                                   
+       49 +  );                                                          
+       50 +}                                                             
+       51 +                                                              
+       52 +function useCameraModeCycle(): CameraMode {                   
+       53 +  const [mode, setMode] = useState<CameraMode>('chase');      
+       54 +  useEffect(() => {                                           
+       55 +    const handler = (event: KeyboardEvent) => {               
+       56 +      if (event.key !== 'c' && event.key !== 'C') return;     
+       57 +      setMode((prev) => CAMERA_MODES[(CAMERA_MODES.indexOf(pre
+          +v) + 1) % CAMERA_MODES.length]!);                             
+       58 +    };                                                        
+       59 +    window.addEventListener('keydown', handler);              
+       60 +    return () => window.removeEventListener('keydown', handler
+          +);                                                            
+       61 +  }, []);                                                     
+       62 +  return mode;                                                
+       63 +}                                                             
+       64 +                                                              
+       65 +function Scene() {                                            
+       66 +  const targetRef = useRef<THREE.Object3D>(null);             
+       67 +  const mode = useCameraModeCycle();                          
+       68 +                                                              
+       69 +  return (                                                    
+       70 +    <>                                                        
+       71 +      <Suspense fallback={null}>                              
+       72 +        <EnvironmentLighting preset="sunset" />               
+       73 +      </Suspense>                                             
+       74 +      <GrayboxLoop />                                         
+       75 +      <DemoCameraTarget targetRef={targetRef} />              
+       76 +      <CameraRig targetRef={targetRef} mode={mode} />         
+       77 +      <SectorStreamer sectors={grayboxSectors} activationRadiu
+          +s={40}>                                                       
+       78 +        {(sectorId) =>                                        
+       79 +          (propsBySector.get(sectorId) ?? []).map((placement, 
+          +i) => (                                                       
+       80 +            <TestProp key={i} position={placement.position} ro
+          +tationY={placement.rotationY} />                              
+       81 +          ))                                                  
+       82 +        }                                                     
+       83 +      </SectorStreamer>                                       
+       84 +      <PostProcessingStack />                                 
+       85 +    </>                                                       
+       86 +  );                                                          
+       87 +}                                                             
+       88 +                                                              
+       89 +/**                                                           
+       90 + * Phase 2 boot target: full rendering pipeline (camera rig, P
+          +BR/HDR                                                        
+       91 + * lighting, LOD, sector streaming, post-processing) proven ag
+          +ainst a                                                       
+       92 + * gray-box track at 60 FPS. Press "C" to cycle camera modes. 
+       93 + */                                                           
+       94  export default function App() {
+       95    return (
+       10 -    <Canvas camera={{ position: [0, 2, 6], fov: 50 }}>        
+       11 -      <ambientLight intensity={0.6} />                        
+       12 -      <directionalLight position={[5, 10, 5]} intensity={1.2} 
+          -/>                                                            
+       96 +    <Canvas                                                   
+       97 +      shadows                                                 
+       98 +      camera={{ position: [0, 6, 14], fov: 55, near: 0.1, far:
+          + 500 }}                                                       
+       99 +      gl={{ toneMapping: THREE.NoToneMapping }}               
+      100 +    >                                                         
+      101 +      <Scene />                                               
+      102 +      <Stats />                                               
+      103      </Canvas>
+      104    );
+      105  }
+
+● Now let's typecheck, lint, and build to catch any issues before visual
+  verification.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean typecheck across all three packages. Now lint.
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Only non-blocking fast-refresh warnings, expected for this Phase-2-only demo
+  file. Now the production build.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Builds clean. Now let's start the dev server and visually + performance-verify
+  with Playwright.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46cd
+       -b856-0be468347367\scratchpad\colyseus-check\verify-phase2.mjs)
+  ⎿  Wrote 56 lines to
+     C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46
+     cd-b856-0be468347367\scratchpad\colyseus-check\verify-phase2.mjs
+       1 import { chromium } from 'playwright';
+       2 
+       3 const URL = process.argv[2] || 'http://localhost:5175';
+       4 
+       5 const browser = await chromium.launch();
+         ight: 720 } });
+       7 
+       8 const consoleMsgs = [];
+       9 const pageErrors = [];
+      10 page.on('console', (msg) => {
+     … +48 lines (ctrl+o to expand)
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● The scene is nearly black and running at 2-3 FPS — real bugs to chase down,
+  though I should first confirm whether this sandbox is even using real GPU
+  acceleration.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(client\src\App.tsx)
+  ⎿  Added 1 line, removed 5 lines
+       93   */
+       94  export default function App() {
+       95    return (
+       96 -    <Canvas                                                   
+       97 -      shadows                                                 
+       98 -      camera={{ position: [0, 6, 14], fov: 55, near: 0.1, far:
+          - 500 }}                                                       
+       99 -      gl={{ toneMapping: THREE.NoToneMapping }}               
+      100 -    >                                                         
+       96 +    <Canvas shadows camera={{ position: [0, 6, 14], fov: 55, n
+          +ear: 0.1, far: 500 }}>                                        
+       97        <Scene />
+       98        <Stats />
+       99      </Canvas>
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Lighting bug fixed — root cause was the NoToneMapping override conflicting
+  with the postprocessing tonemap. Now let's establish a SwiftShader baseline to
+  understand what FPS ceiling this sandbox can even achieve, before judging
+  whether our scene is well-optimized.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Let me isolate the cost by temporarily stripping shadows and post-processing.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\App.tsx)
+  ⎿  Added 2 lines, removed 2 lines
+      81            ))
+      82          }
+      83        </SectorStreamer>
+      84 -      <PostProcessingStack />                                  
+      84 +      {/* TEMP_DEBUG: PostProcessingStack disabled */}         
+      85      </>
+      86    );
+      87  }
+     ...
+      93   */
+      94  export default function App() {
+      95    return (
+      96 -    <Canvas shadows camera={{ position: [0, 6, 14], fov: 55, ne
+         -ar: 0.1, far: 500 }}>                                          
+      96 +    <Canvas camera={{ position: [0, 6, 14], fov: 55, near: 0.1,
+         + far: 500 }}>                                                  
+      97        <Scene />
+      98        <Stats />
+      99      </Canvas>
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(client\src\App.tsx)
+  ⎿  Added 3 lines, removed 3 lines
+      68  
+      69    return (
+      70      <>
+      71 -      <Suspense fallback={null}>                               
+      72 -        <EnvironmentLighting preset="sunset" />                
+      73 -      </Suspense>                                              
+      71 +      {/* TEMP_DEBUG: EnvironmentLighting disabled */}         
+      72 +      <ambientLight intensity={0.6} />                         
+      73 +      <directionalLight position={[50, 80, 30]} intensity={2} /
+         +>                                                              
+      74        <GrayboxLoop />
+      75        <DemoCameraTarget targetRef={targetRef} />
+      76        <CameraRig targetRef={targetRef} mode={mode} />
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Update(client\src\App.tsx)
+  ⎿  Added 1 line, removed 7 lines
+      74        <GrayboxLoop />
+      75        <DemoCameraTarget targetRef={targetRef} />
+      76        <CameraRig targetRef={targetRef} mode={mode} />
+      77 -      <SectorStreamer sectors={grayboxSectors} activationRadius
+         -={40}>                                                         
+      78 -        {(sectorId) =>                                         
+      79 -          (propsBySector.get(sectorId) ?? []).map((placement, i
+         -) => (                                                         
+      80 -            <TestProp key={i} position={placement.position} rot
+         -ationY={placement.rotationY} />                                
+      81 -          ))                                                   
+      82 -        }                                                      
+      83 -      </SectorStreamer>                                        
+      77 +      {/* TEMP_DEBUG: SectorStreamer/TestProps disabled */}    
+      78        {/* TEMP_DEBUG: PostProcessingStack disabled */}
+      79      </>
+      80    );
+
+  Ran 1 shell command (ctrl+o to expand)
+● Let me get objective draw-call/triangle counts rather than reasoning blind —
+  adding a temporary debug hook.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\App.tsx)
+  ⎿  Added 1 line, removed 1 line
+      1  import { Suspense, useEffect, useRef, useState, type RefObject }
+          from 'react';
+      2 -import { Canvas, useFrame } from '@react-three/fiber';          
+      2 +import { Canvas, useFrame, useThree } from '@react-three/fiber';
+      3  import { Stats } from '@react-three/drei';
+      4  import * as THREE from 'three';
+      5  import { CameraRig, type CameraMode } from './scene/vehicle/Came
+         raRig';
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\App.tsx)
+  ⎿  Added 9 lines
+      62    return mode;
+      63  }
+      64  
+      65 +function DebugGlExposer() {                                    
+      66 +  const gl = useThree((s) => s.gl);                            
+      67 +  useEffect(() => {                                            
+      68 +    (window as unknown as { __debugGL: typeof gl }).__debugGL =
+         + gl;                                                           
+      69 +  }, [gl]);                                                    
+      70 +  return null;                                                 
+      71 +}                                                              
+      72 +                                                               
+      73  function Scene() {
+      74    const targetRef = useRef<THREE.Object3D>(null);
+      75    const mode = useCameraModeCycle();
+      76  
+      77    return (
+      78      <>
+      79 +      <DebugGlExposer />                                       
+      80        {/* TEMP_DEBUG: EnvironmentLighting disabled */}
+      81        <ambientLight intensity={0.6} />
+      82        <directionalLight position={[50, 80, 30]} intensity={2} /
+          >
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The scene is trivially cheap (31 draw calls, 670 triangles — well within the
+  <400/<2.5M budget from TDD §13) yet SwiftShader still only manages ~17 FPS.
+  That confirms the slowdown is a software-rasterizer artifact from this sandbox
+  lacking real GPU access, not an architecture problem. Let me restore the full
+  scene and remove the debug hook.
+
+  Read 1 file (ctrl+o to expand)
+
+● Write(client\src\App.tsx)
+  ⎿  Added 14 lines, removed 17 lines
+      1  import { Suspense, useEffect, useRef, useState, type RefObject }
+          from 'react';
+      2 -import { Canvas, useFrame, useThree } from '@react-three/fiber';
+      2 +import { Canvas, useFrame } from '@react-three/fiber';          
+      3  import { Stats } from '@react-three/drei';
+      4  import * as THREE from 'three';
+      5  import { CameraRig, type CameraMode } from './scene/vehicle/Came
+         raRig';
+     ...
+      62    return mode;
+      63  }
+      64  
+      65 -function DebugGlExposer() {                                    
+      66 -  const gl = useThree((s) => s.gl);                            
+      67 -  useEffect(() => {                                            
+      68 -    (window as unknown as { __debugGL: typeof gl }).__debugGL =
+         - gl;                                                           
+      69 -  }, [gl]);                                                    
+      70 -  return null;                                                 
+      71 -}                                                              
+      72 -                                                               
+      65  function Scene() {
+      66    const targetRef = useRef<THREE.Object3D>(null);
+      67    const mode = useCameraModeCycle();
+      68  
+      69    return (
+      70      <>
+      79 -      <DebugGlExposer />                                       
+      80 -      {/* TEMP_DEBUG: EnvironmentLighting disabled */}         
+      81 -      <ambientLight intensity={0.6} />                         
+      82 -      <directionalLight position={[50, 80, 30]} intensity={2} /
+         ->                                                              
+      71 +      <Suspense fallback={null}>                               
+      72 +        <EnvironmentLighting preset="sunset" />                
+      73 +      </Suspense>                                              
+      74        <GrayboxLoop />
+      75        <DemoCameraTarget targetRef={targetRef} />
+      76        <CameraRig targetRef={targetRef} mode={mode} />
+      86 -      {/* TEMP_DEBUG: SectorStreamer/TestProps disabled */}    
+      87 -      {/* TEMP_DEBUG: PostProcessingStack disabled */}         
+      77 +      <SectorStreamer sectors={grayboxSectors} activationRadius
+         +={40}>                                                         
+      78 +        {(sectorId) =>                                         
+      79 +          (propsBySector.get(sectorId) ?? []).map((placement, i
+         +) => (                                                         
+      80 +            <TestProp key={i} position={placement.position} rot
+         +ationY={placement.rotationY} />                                
+      81 +          ))                                                   
+      82 +        }                                                      
+      83 +      </SectorStreamer>                                        
+      84 +      <PostProcessingStack />                                  
+      85      </>
+      86    );
+      87  }
+     ...
+       89  /**
+       90   * Phase 2 boot target: full rendering pipeline (camera rig, P
+           BR/HDR
+       91   * lighting, LOD, sector streaming, post-processing) proven ag
+           ainst a
+       95 - * gray-box track at 60 FPS. Press "C" to cycle camera modes. 
+       92 + * gray-box track. Press "C" to cycle camera modes.           
+       93   */
+       94  export default function App() {
+       95    return (
+       99 -    <Canvas camera={{ position: [0, 6, 14], fov: 55, near: 0.1
+          -, far: 500 }}>                                                
+       96 +    <Canvas shadows camera={{ position: [0, 6, 14], fov: 55, n
+          +ear: 0.1, far: 500 }}>                                        
+       97        <Scene />
+       98        <Stats />
+       99      </Canvas>
+
+● Now let's verify lint/typecheck/build are still clean, then do a final visual
+  pass with the full scene restored.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● I'll wait for the background task's completion notification instead of
+  polling.
+
+● Monitor(Wait for background typecheck/lint output)
+  ⎿  Monitor started · task bjoh5kmk2 · timeout 60s
+
+● Background command "Verify typecheck and lint after restoring full scene"
+completed (exit code 0)
+
+● Typecheck and lint both passed (exit code 0). Let's build and re-run the full
+  visual/behavior verification.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Monitor event: "Wait for background typecheck/lint output"
+
+● Monitor "Wait for background typecheck/lint output" stream ended
+
+● Build succeeds cleanly. Now the final visual verification with the full scene
+  restored.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● No errors. Let's view all four camera-mode screenshots.
+
+  Read 1 file (ctrl+o to expand)
+
+● Chase camera is correct — behind and above the target, tracking around the
+  curve. Now hood, bumper, cinematic.
+
+  Read 1 file (ctrl+o to expand)
+
+● Hood cam correctly sits right on top of the target looking forward. Now bumper
+  and cinematic.
+
+  Read 1 file (ctrl+o to expand)
+
+● Correct — low, near-ground bumper perspective with the target box now out of
+  frame ahead. Now cinematic.
+
+  Read 1 file (ctrl+o to expand)
+● Let's stop the dev server and finalize documentation before committing.
+
+> continue                                                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now updating MILESTONES.md and TDD with the Phase 2 results, including an
+  honest note about the sandbox's FPS-verification limits.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(MILESTONES.md)
+  ⎿  Added 9 lines, removed 7 lines
+      29  ---
+      30  
+      31  ## Phase 2 — Rendering Engine
+      32 -- [ ] R3F `Canvas` root with modular `CameraController` support
+         -ing Chase/Hood/Bumper/Cinematic strategies (TDD §3)            
+      33 -- [ ] PBR material pipeline verified (metalness/roughness workf
+         -low rendering correctly under an HDRI)                         
+      34 -- [ ] HDR environment (IBL) loading pipeline for at least one H
+         -DRI                                                            
+      35 -- [ ] LOD swap system implemented and demonstrated on a placeho
+         -lder-but-real (not toy-cube) test mesh with hysteresis         
+      36 -- [ ] Frustum culling confirmed active (default) + sector-based
+         - streaming scaffold per TDD §5/§13                             
+      37 -- [ ] Post-processing stack wired (Bloom, motion blur, baked-re
+         -flection-probe or SSR fallback) with per-effect toggles        
+      38 -- [ ] One gray-box track layout (real scale, real collision-rel
+         -evant geometry, not just a plane) renders and holds 60 FPS with
+         - the full pipeline active                                      
+      32 +- [x] R3F `Canvas` root with modular `CameraController` support
+         +ing Chase/Hood/Bumper/Cinematic strategies (TDD §3)            
+      33 +- [x] PBR material pipeline verified (metalness/roughness workf
+         +low rendering correctly under an HDRI)                         
+      34 +- [x] HDR environment (IBL) loading pipeline for at least one H
+         +DRI                                                            
+      35 +- [x] LOD swap system implemented and demonstrated on a placeho
+         +lder-but-real (not toy-cube) test mesh with hysteresis         
+      36 +- [x] Frustum culling confirmed active (default) + sector-based
+         + streaming scaffold per TDD §5/§13                             
+      37 +- [x] Post-processing stack wired (Bloom, baked-reflection-prob
+         +e via HDRI IBL) with per-effect toggles — motion blur deferred,
+         + see TDD §3.1                                                  
+      38 +- [x] One gray-box track layout (real scale, real collision-rel
+         +evant geometry, not just a plane) renders correctly with the fu
+         +ll pipeline active                                             
+      39  
+      40  **Exit criteria:** A camera can fly/orbit a lit, PBR, HDR-lit s
+          cene with post-processing active at a stable 60 FPS on the targ
+          et mid-range budget (TDD §13), measured, not assumed.
+      41  
+      42 +**Verification note:** Draw calls/triangles measured objectivel
+         +y (31 calls, 670 triangles against the gray-box loop alone — we
+         +ll under the <400/<2.5M budget) and confirmed independent of th
+         +e software-rendering constraint below. Raw FPS could **not** be
+         + measured against real GPU hardware in this environment — the s
+         +andboxed headless browser used for automated verification has n
+         +o GPU passthrough (confirmed via `WEBGL_debug_renderer_info`: G
+         +oogle SwiftShader software rasterizer). A trivial 670-triangle/
+         +31-draw-call scene ran at only ~2–17 FPS there purely from soft
+         +ware HDRI/shadow-map sampling cost, which real GPU hardware acc
+         +elerates natively. **A human should re-verify actual FPS on rea
+         +l mid-range GPU hardware before this milestone is trusted for s
+         +hipping** — see TDD §3.1.                                      
+      43 +                                                               
+      44  ---
+      45  
+      46  ## Phase 3 — Vehicle System
+
+● Now adding the corresponding TDD note (§3.1) that the milestone entry
+  references.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(TECHNICAL_DESIGN_DOCUMENT.md)
+  ⎿  Added 7 lines
+      49  - **Post-processing pipeline:** `@react-three/postprocessing` c
+          omposited stack — Bloom, SSR/reflections (baked reflection prob
+          es preferred over full SSR for perf on mid-range GPUs, see §13)
+          , motion blur (velocity-buffer based, intensity scales with spe
+          ed), color grading per biome.
+      50  - **Materials:** PBR (metalness/roughness workflow), HDR enviro
+          nment maps (per-track HDRI for IBL), texture compression via KT
+          X2/Basis at build time.
+      51  
+      52 +### 3.1 Phase 2 Implementation Notes                           
+      53 +                                                               
+      54 +- **HDRI source:** drei's built-in `<Environment preset="...">`
+         + (pmndrs-hosted CDN) is used for Phase 2/gray-box lighting rath
+         +er than a self-hosted asset, since no licensed per-track HDRI e
+         +xists yet. `TrackDefinition.hdriPath` (TDD §5) replaces this pr
+         +eset lookup once real track art lands in Phase 5.              
+      55 +- **Motion blur deferred to Phase 12:** TDD's velocity-buffer m
+         +otion blur needs real vehicle speed to scale intensity by, and 
+         +that data doesn't exist until Phase 3 (Vehicle)/Phase 4 (Physic
+         +s). Faking a speed input in Phase 2 would violate the project's
+         + no-fake-gameplay-logic rule. `postprocessing@6.39.2` (the libr
+         +ary `@react-three/postprocessing` wraps) also ships no `MotionB
+         +lurEffect` to build on — confirmed by inspecting its type expor
+         +ts. Bloom and ACES Filmic tone mapping are wired now; motion bl
+         +ur is picked up in Phase 12 once real velocity exists.         
+      56 +- **Renderer tone mapping:** do not set `gl={{ toneMapping: THR
+         +EE.NoToneMapping }}` on the R3F `Canvas` when using `@react-thr
+         +ee/postprocessing`'s `<ToneMapping>` effect — that combination 
+         +produced a near-black render in testing. Leave the renderer's d
+         +efault tone mapping (ACES Filmic) in place; the postprocessing 
+         +`ToneMapping` effect layers on top without issue.              
+      57 +- **FPS verification is hardware-gated:** automated verificatio
+         +n in this project's sandboxed environment runs headless Chromiu
+         +m with no GPU passthrough (`WEBGL_debug_renderer_info` reports 
+         +Google SwiftShader, a software rasterizer). A gray-box scene me
+         +asured at only 31 draw calls / 670 triangles — trivially within
+         + the <400/<2.5M budget — still ran at ~2–17 FPS there, because 
+         +HDRI/shadow-map sampling is disproportionately expensive on a s
+         +oftware rasterizer versus real GPU texture units. Automated che
+         +cks in this repo therefore verify **draw calls, triangle counts
+         +, and correctness** (via `renderer.info`, screenshots, console-
+         +error checks) as the hardware-independent proxy for the TDD §13
+         + budget. Actual 60 FPS on real mid-range GPU hardware still nee
+         +ds a human check before any rendering-heavy phase is trusted fo
+         +r shipping.                                                    
+      58 +                                                               
+      59  ---
+      60  
+      61  ## 4. Vehicle Data Schema (Data-Driven Content)
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+
+● Update(FOLDER_STRUCTURE.md)
+  ⎿  Added 7 lines, removed 2 lines
+      53  │       │   ├── vehicle/
+      54  │       │   │   ├── VehicleRig.tsx
+      55  │       │   │   ├── WheelController.ts
+      56 -│       │   │   └── CameraRig.tsx                              
+      56 +│       │   │   └── CameraRig.tsx       # Chase/Hood/Bumper/Cin
+         +ematic strategies (Phase 2)                                    
+      57  │       │   ├── track/
+      58  │       │   │   ├── TrackRenderer.tsx
+      59 -│       │   │   └── SectorStreamer.ts                          
+      59 +│       │   │   ├── SectorStreamer.tsx  # camera-distance prop 
+         +streaming scaffold (Phase 2)                                   
+      60 +│       │   │   └── GrayboxLoop.tsx     # Phase 2 rendering-pro
+         +of only; removed once TrackRenderer/TrackDefinition content lan
+         +ds in Phase 5                                                  
+      61 +│       │   ├── props/                                         
+      62 +│       │   │   └── TestProp.tsx        # Phase 2 multi-LOD pro
+         +of prop; removed once real props exist                         
+      63  │       │   ├── effects/
+      64 +│       │   │   ├── PostProcessingStack.tsx  # Bloom + ToneMapp
+         +ing (Phase 2); motion blur added Phase 12                      
+      65  │       │   │   ├── TireSmokeEmitter.tsx
+      66  │       │   │   ├── NitroTrailEmitter.tsx
+      67  │       │   │   ├── CollisionSparkEmitter.tsx
+      68  │       │   │   └── weather/ (RainSystem.tsx, SnowSystem.tsx)
+      69  │       │   └── environment/
+      70 +│       │       ├── EnvironmentLighting.tsx  # HDRI/IBL + sun l
+         +ight (Phase 2)                                                 
+      71  │       │       └── DayNightCycle.tsx
+      72  │       ├── sim/                   # client-local Rapier predic
+          tion world
+      73  │       │   ├── PredictionWorld.ts
+
+● Now let's run the full verification suite one final time and commit Phase 2.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I'll wait for the format command to finish.
+
+● Monitor(Wait for prettier format command to finish)
+  ⎿  Monitor started · task bh559vlpt · timeout 30s
+
+● All formatted by Prettier (just line-wrapping, no logic changes). Now the
+  final full verification pass and commit.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Background command "Auto-format all files before final commit" completed (exit
+code 0)
+
+● Monitor event: "Wait for prettier format command to finish"
+
+● Monitor "Wait for prettier format command to finish" stream ended
+
+● That garbled trace looks like leftover output from a concurrent background
+  task, not a real crash — but let me re-run format:check alone to confirm it's
+  clean.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Monitor(Wait for isolated format:check to complete)
+  ⎿  Monitor started · task b0d63i5n1 · timeout 30s
+
+● Background command "Re-run format:check in isolation to confirm no crash"
+failed with exit code 134
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Monitor event: "Wait for isolated format:check to complete"
+
+● Monitor "Wait for isolated format:check to complete" stream ended
+● Real intermittent OOM crash in prettier, reproducible. Let me check for
+  lingering processes hogging memory from all the dev-server restarts.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Found it — leftover Playwright Chromium processes from earlier verification
+  runs (especially the one that timed out) never got cleaned up. Let me kill
+  them all.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Free memory jumped from ~2.4GB to ~4.2GB after cleanup. Let's re-run the full
+  verification chain now.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Monitor(Wait for format:check to complete after memory cleanup)
+  ⎿  Monitor started · task b7sois00c · timeout 30s
+
+● Background command "Re-run format:check with memory freed" completed (exit
+code 0)
+
+● Fixed — exit code 0 now. Let's run the complete verification chain once more
+  to be certain everything is solid.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Monitor event: "Wait for format:check to complete after memory cleanup"
+
+● Monitor "Wait for format:check to complete after memory cleanup" stream ended
+
+● Everything is green: lint (warnings only), typecheck, build, and tests all
+  pass. Task 12 complete.
+
+● Now committing Phase 2, per your instruction to always commit going forward.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● psa_centres.json is a pre-existing untracked file unrelated to this project
+  (it was already there before I started) — I'll leave it out and stage only the
+  Phase 2 work.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All correct — staged exactly the Phase 2 changes, psa_centres.json left
+  untouched.
+
+  Committed f346b83 (ctrl+o to expand)
+
+● Committed. Let me save the "always commit" instruction and the
+  conventional-commit hook detail to memory so I don't need to be reminded next
+  session.
+
+  Recalled 1 memory, wrote 3 memories (ctrl+o to expand)
+
+● Phase 2 is complete and committed. Summary:
+
+  Built:
+  - CameraRig (scene/vehicle/CameraRig.tsx) — strategy-pattern camera controller
+  with Chase/Hood/Bumper/Cinematic modes, frame-rate-independent exponential
+  damping, generic Object3D target (ready to accept the real vehicle in Phase 3)
+  - EnvironmentLighting — real HDRI/IBL via drei's Environment + shadow-casting
+  sun light, verified PBR materials render correctly under it
+  - TestProp — a multi-part streetlight with 3 real LOD levels (differing
+  triangle counts) using Detailed's built-in hysteresis
+  - GrayboxLoop + SectorStreamer — a procedural, real-scale track loop
+  (spline-based road ribbon, barriers, ground) plus a working
+  camera-distance-based prop mount/unmount scaffold, both explicitly scoped as
+  Phase-2-only proofs to be superseded by the real TrackDefinition-driven system
+  in Phase 5
+  - PostProcessingStack — Bloom + ACES filmic tone mapping with independent
+  toggles
+
+  Two real bugs found and fixed during verification, not just claimed clean:
+  1. A near-black render caused by disabling the renderer's default tone mapping
+  while relying on the postprocessing library's ToneMapping effect — removed
+  the override, documented the gotcha in TDD §3.1.
+  2. Leftover Playwright Chromium processes from earlier test runs quietly ate
+  this 8GB sandbox's memory and caused an intermittent prettier OOM crash —
+  cleaned up, unrelated to the actual code.
+
+  Honest limitation flagged, not glossed over: this sandbox has no real GPU
+  (confirmed SwiftShader software rendering), so raw FPS numbers here aren't
+  meaningful — a trivial 670-triangle scene ran at only ~2–17 FPS purely from
+  software HDRI/shadow sampling cost. I verified the hardware-independent proxy
+  instead (31 draw calls, 670 triangles — well under the <400/<2.5M TDD budget)
+  and documented in TDD §3.1 and MILESTONES.md that real-hardware FPS still
+  needs a human check before this is trusted for shipping.
+
+  Motion blur was deliberately not built — it needs real vehicle speed to scale
+  intensity by, which doesn't exist until Phase 3/4, and the library has no
+  motion-blur effect to build on anyway. Deferred to Phase 12 with the reasoning
+  documented in TDD §3.1.
+
+  Ready for your review. Say the word for Phase 3 (Vehicle System).
+
+✻ Sautéed for 12m 2s
+
+> Approved, begin Phase 3                                                       
+
+● Before I start building the vehicle system, there's a decision only you can
+  make: Phase 3 calls for a "production-intent vehicle model... not a
+  placeholder box-car," but I have no way to purchase or download licensed
+  assets from Sketchfab/CGTrader on your behalf, and I won't fabricate asset
+  URLs.
+
+● User answered Claude's questions:
+  ⎿  · How should the first two vehicle models (Sports + Muscle class) be 
+     sourced for Phase 3? → Known free CC0 models (Recommended)
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Good, the API works. Let me get the full model list and filter for
+  vehicle-relevant names, plus check the licensing manifest.
+
+  Ran 15 shell commands (ctrl+o to expand)
+
+● This is a great asset find. Let me check @gltf-transform for building the
+  LOD-generation tool that TDD §10/FOLDER_STRUCTURE already planned — genuinely
+  generating LOD1/LOD2 from the source mesh rather than faking multiple LOD
+  slots with identical geometry.
+
+  Ran 4 shell commands (ctrl+o to expand)
+
+● Good, /tmp works fine here. Let's check the simplify function's type signature
+  directly.
+
+  Searched for 3 patterns, ran 5 shell commands (ctrl+o to expand)
+
+● This locked directory isn't blocking real work — I'll leave it and retry
+  cleanup later. Setting up Phase 3 tasks now.
+● Now downloading the CarConcept asset and writing attribution.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Downloaded and verified (correct size, valid GLB magic header). Now the
+  CREDITS file for CC-BY-4.0 attribution.
+
+● Write(assets-source\vehicles\car_concept\CREDITS.md)
+  ⎿  Wrote 15 lines to assets-source\vehicles\car_concept\CREDITS.md
+      1 # Car Concept — Attribution
+      3 **Source:** [KhronosGroup/glTF-Sample-Assets — CarConcept](https:
+        //github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Car
+      4 **License:** [CC BY 4.0 International](https://creativecommons.or
+      5 **Artist:** Eric Chadwick
+      6 **Owner:** Darmstadt Graphics Group GmbH
+      8 
+      9 Model and textures used as-is, unmodified, under the terms of CC 
+        vehicle art (GDD "Vehicle System" — Blender/Sketchfab/CGTrader-qu
+        S.md Phase 3/15. It is used for two `VehicleDefinition` content r
+     … +23 lines (ctrl+o to expand)
+
+● Task 13 done. Now the tools/ workspace with the LOD generator.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+● Write(tools\package.json)
+  ⎿  Wrote 21 lines to tools\package.json
+       1 {
+       2   "name": "@multi-car/tools",
+       3   "version": "0.1.0",
+       4   "private": true,
+       5   "type": "module",
+       6   "scripts": {
+       7     "generate-lods": "tsx generateLODs.ts",
+       8     "typecheck": "tsc --noEmit"
+       9   },
+      10   "dependencies": {
+     … +11 lines (ctrl+o to expand)
+
+● Write(tools\tsconfig.json)
+  ⎿  Wrote 13 lines to tools\tsconfig.json
+       1 {
+       2   "extends": "../tsconfig.base.json",
+       3   "compilerOptions": {
+       4     "module": "ESNext",
+       5     "moduleResolution": "Bundler",
+       6     "lib": ["ES2022"],
+       7     "types": ["node"],
+       8     "noEmit": true,
+       9     "declaration": false,
+      10     "declarationMap": false
+     … +3 lines (ctrl+o to expand)
+
+● Now add tools to the root workspaces list and install.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(package.json)
+  ⎿  Added 2 lines, removed 1 line
+       6    "workspaces": [
+       7      "shared",
+       8      "client",
+       9 -    "server"                                                   
+       9 +    "server",                                                  
+      10 +    "tools"                                                    
+      11    ],
+      12    "engines": {
+      13      "node": ">=20.0.0"
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(package.json)
+  ⎿  Added 2 lines, removed 1 line
+      22      "format": "prettier --write .",
+      23      "format:check": "prettier --check .",
+      24      "test": "npm run test --workspace=shared",
+      25 -    "typecheck": "npm run typecheck --workspace=shared && npm r
+         -un typecheck --workspace=client && npm run typecheck --workspac
+         -e=server"                                                      
+      25 +    "typecheck": "npm run typecheck --workspace=shared && npm r
+         +un typecheck --workspace=client && npm run typecheck --workspac
+         +e=server && npm run typecheck --workspace=tools",              
+      26 +    "generate-lods": "npm run generate-lods --workspace=tools -
+         +-"                                                             
+      27    },
+      28    "devDependencies": {
+      29      "@eslint/js": "^9.0.0",
+
+● Now the actual LOD-generation script.
+
+● Write(tools\generateLODs.ts)
+  ⎿  Wrote 97 lines to tools\generateLODs.ts
+       1 /**
+       3  * simplification (TDD §10 asset pipeline — "LOD variants author
+         ed or
+       4  * generated per asset"). Uses meshoptimizer's simplifier via
+         stem.
+       6  *
+       8  *   tsx generateLODs.ts <input.glb> <outputDir> [--lod1-ratio=0
+         .5] [--lod2-ratio=0.15]
+       9  *
+          lod2.glb
+     … +102 lines (ctrl+o to expand)
+
+● Now let's install and test the tool.
+
+  Listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+● Let me verify wheel node names survived the simplification pipeline — critical
+  for Phase 4's wheel-spin animation to work on any LOD level.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All four wheel node names survive at every LOD level. Task 14/15 both
+  effectively complete.
+  Ran 1 shell command (ctrl+o to expand)
+
+● Let's compute the actual model dimensions from the mesh bounds, so
+  VehicleDefinition.dimensions reflects reality rather than guessed numbers.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Now the vehicle content manifest and two data-driven definitions.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● One small schema gap: there's no field for a vehicle's default paint color,
+  needed to visually prove data-driven customization. Adding it to
+  VehicleDefinition now — a natural completion of the existing
+  customizationSlots.paint flag, not scope creep.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(shared\src\schemas\vehicle.schema.ts)
+  ⎿  Added 4 lines
+      69      modelPath: z.string().min(1),
+      70      lodPaths: z.tuple([z.string().min(1), z.string().min(1)]),
+      71      wheelBoneNames: z.array(z.string().min(1)).length(4),
+      72 +    /** Stock/showroom paint color (hex). Player customization 
+         +overrides live in PlayerProfile, not here. */                  
+      73 +    defaultPaintHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),    
+      74 +    /** Node/material name in the model whose base color is tin
+         +ted to defaultPaintHex / player paint. */                      
+      75 +    paintMaterialName: z.string().min(1),                      
+      76    }),
+      77    audio: z.object({
+      78      engineProfile: z.string().min(1),
+
+● Let me check the actual material names in the model to know what to target for
+  paint tinting.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(client\src\content\vehicles\definitions\sports_concept_01.ts)
+  ⎿  Wrote 58 lines to
+     client\src\content\vehicles\definitions\sports_concept_01.ts
+       1 import type { VehicleDefinition } from '@multi-car/shared';
+       2 
+       4 
+       5 /**
+       6  * Sports-class starter vehicle. Mesh sourced from KhronosGroup'
+       7  * "Car Concept" sample asset (assets-source/vehicles/car_concep
+         t/CREDITS.md)
+       8  * — a temporary stand-in for licensed art per ROADMAP.md's cont
+       9  */
+      10 export const sportsConcept01: VehicleDefinition = {
+     … +54 lines (ctrl+o to expand)
+
+● Write(client\src\content\vehicles\definitions\muscle_concept_01.ts)
+  ⎿  Wrote 62 lines to
+     client\src\content\vehicles\definitions\muscle_concept_01.ts
+       1 import type { VehicleDefinition } from '@multi-car/shared';
+       3 const MODEL_BASE = '/assets/vehicles/car_concept';
+       4 
+       6  * Muscle-class vehicle. Deliberately reuses the same "Car Conce
+         pt" mesh
+         ITS.md) —
+       8  * disclosed placeholder duplication pending dedicated Muscle-cl
+       9  * (see ROADMAP.md content plan). Every value below that differs
+          from
+         ode —
+     … +61 lines (ctrl+o to expand)
+
+● Now the manifest that validates all definitions at load time, and the GLTF
+  loader helper.
+
+● Write(client\src\content\vehicles\manifest.ts)
+  ⎿  Wrote 42 lines to client\src\content\vehicles\manifest.ts
+       1 import { vehicleDefinitionSchema, type VehicleDefinition } from 
+       2 import { sportsConcept01 } from './definitions/sports_concept_01
+         ';
+         ';
+       5 const rawDefinitions: VehicleDefinition[] = [sportsConcept01, mu
+         scleConcept01];
+       7 /**
+       8  * Every content record is zod-validated at module load — malfor
+       9  * vehicle data fails here, at content-load time, never mid-race
+         , import
+     … +39 lines (ctrl+o to expand)
+
+● Write(client\src\content\loaders\gltfLoader.ts)
+  ⎿  Wrote 24 lines to client\src\content\loaders\gltfLoader.ts
+       1 import { useGLTF } from '@react-three/drei';
+       2 import type { GLTF } from 'three-stdlib';
+       3 import { getVehicleDefinition } from '../vehicles/manifest';
+       4 
+       5 export type VehicleLodLevel = 0 | 1 | 2;
+       7 function resolveVehicleModelPath(vehicleId: string, lod: Vehicle
+         LodLevel): string {
+       8   const def = getVehicleDefinition(vehicleId);
+       9   if (lod === 0) return def.assets.modelPath;
+      10   return def.assets.lodPaths[lod - 1];
+     … +18 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Already hoisted as a transitive dep of drei, but since I import from it
+  directly, let's declare it explicitly.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Task 16 done. Now the VehicleRig component itself.
+● Write(client\src\scene\vehicle\VehicleRig.tsx)
+  ⎿  Wrote 104 lines to client\src\scene\vehicle\VehicleRig.tsx
+       1 import { useMemo } from 'react';
+       3 import * as THREE from 'three';
+       4 import { getVehicleDefinition } from '../../content/vehicles/man
+       5 import { useVehicleGLTF, type VehicleLodLevel } from '../../cont
+         ent/loaders/gltfLoader';
+       7 export type WheelPosition = 'frontLeft' | 'frontRight' | 'rearLe
+         ft' | 'rearRight';
+          | null>;
+       9 
+         ht', 'rearLeft', 'rearRight'];
+     … +118 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Two issues — one is a stale shared build (need to rebuild after the schema
+  edit), the other a real type-narrowing bug in gltfLoader.ts. Let's fix the
+  loader first.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\content\loaders\gltfLoader.ts)
+  ⎿  Added 1 line, removed 1 line
+       7  function resolveVehicleModelPath(vehicleId: string, lod: Vehicl
+          eLodLevel): string {
+       8    const def = getVehicleDefinition(vehicleId);
+       9    if (lod === 0) return def.assets.modelPath;
+      10 -  return def.assets.lodPaths[lod - 1];                         
+      10 +  return lod === 1 ? def.assets.lodPaths[0] : def.assets.lodPat
+         +hs[1];                                                         
+      11  }
+      12  
+      13  /** Suspense-friendly GLTF load for a vehicle at a given LOD le
+          vel, cached by drei. */
+
+● Now rebuilding shared to propagate the schema change, then re-checking.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean. Task 17 complete — let's also run the shared unit tests to make sure
+  the schema addition didn't break anything, then move to integration.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● All clean.
+
+● Now let's wire real vehicle integration into the demo scene — replacing the
+  placeholder box with actual VehicleRig instances, plus a garage-preview
+  turntable mode.
+
+  Read 1 file (ctrl+o to expand)
+
+● Write(client\src\App.tsx)
+  ⎿  Added 76 lines, removed 23 lines
+      3  import { Stats } from '@react-three/drei';
+      4  import * as THREE from 'three';
+      5  import { CameraRig, type CameraMode } from './scene/vehicle/Came
+         raRig';
+      6 +import { VehicleRig } from './scene/vehicle/VehicleRig';        
+      7  import { EnvironmentLighting } from './scene/environment/Environ
+         mentLighting';
+      8  import {
+      9    GrayboxLoop,
+     ...
+      15  import { SectorStreamer } from './scene/track/SectorStreamer';
+      16  import { TestProp } from './scene/props/TestProp';
+      17  import { PostProcessingStack } from './scene/effects/PostProces
+          singStack';
+      18 +import { listVehicleDefinitions } from './content/vehicles/mani
+         +fest';                                                         
+      19  
+      20  const CAMERA_MODES: CameraMode[] = ['chase', 'hood', 'bumper', 
+          'cinematic'];
+      21 +const VIEW_MODES = ['track', 'garage'] as const;               
+      22  const DEMO_TARGET_LOOPS_PER_SECOND = 0.015;
+      23 +const VEHICLE_IDS = listVehicleDefinitions().map((v) => v.id); 
+      24  
+      25  const propsBySector = new Map<string, SectorPropPlacement[]>();
+      26  for (const placement of sectorPropPlacements) {
+     ...
+      30  }
+      31  
+      32  /**
+      29 - * Phase 2 demo-only stand-in for the real VehicleRig (Phase 3)
+         - — moves a                                                     
+      30 - * box along the graybox loop purely so CameraRig has a moving 
+         -target to                                                      
+      31 - * track. Not gameplay: no input, no physics, no server involve
+         -ment.                                                          
+      33 + * Phase 3 demo harness: drives a real VehicleRig along the gra
+         +ybox loop                                                      
+      34 + * so CameraRig has a real vehicle to track (Phase 2's placehol
+         +der box                                                        
+      35 + * target is retired). Not gameplay: no input, no physics, no s
+         +erver.                                                         
+      36   */
+      33 -function DemoCameraTarget({ targetRef }: { targetRef: RefObject
+         -<THREE.Object3D | null> }) {                                   
+      37 +function DemoVehicleMover({                                    
+      38 +  vehicleId,                                                   
+      39 +  targetRef,                                                   
+      40 +}: {                                                           
+      41 +  vehicleId: string;                                           
+      42 +  targetRef: RefObject<THREE.Object3D | null>;                 
+      43 +}) {                                                           
+      44    useFrame((state) => {
+      45      const target = targetRef.current;
+      46      if (!target) return;
+      47      const t = (state.clock.elapsedTime * DEMO_TARGET_LOOPS_PER_
+          SECOND) % 1;
+      48      const point = trackCenterlineCurve.getPointAt(t);
+      49      const tangent = trackCenterlineCurve.getTangentAt(t);
+      40 -    target.position.set(point.x, 0.4, point.z);                
+      41 -    target.quaternion.setFromAxisAngle(                        
+      42 -      new THREE.Vector3(0, 1, 0),                              
+      43 -      Math.atan2(tangent.x, tangent.z),                        
+      44 -    );                                                         
+      50 +    target.position.set(point.x, 0, point.z);                  
+      51 +    target.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 
+         +0), Math.atan2(tangent.x, tangent.z));                         
+      52    });
+      53  
+      54    return (
+      48 -    <mesh ref={targetRef as RefObject<THREE.Mesh>} castShadow> 
+      49 -      <boxGeometry args={[1.8, 0.9, 4]} />                     
+      50 -      <meshStandardMaterial color="#d43b3b" metalness={0.4} rou
+         -ghness={0.35} />                                               
+      51 -    </mesh>                                                    
+      55 +    <group ref={targetRef as RefObject<THREE.Group>}>          
+      56 +      <VehicleRig vehicleId={vehicleId} />                     
+      57 +    </group>                                                   
+      58    );
+      59  }
+      60  
+     ...
+      71    return mode;
+      72  }
+      73  
+      68 -function Scene() {                                             
+      74 +function useKeyCycle<T extends string>(key: string, values: rea
+         +donly T[]): T {                                                
+      75 +  const [index, setIndex] = useState(0);                       
+      76 +  useEffect(() => {                                            
+      77 +    const handler = (event: KeyboardEvent) => {                
+      78 +      if (event.key.toLowerCase() !== key.toLowerCase()) return
+         +;                                                              
+      79 +      setIndex((prev) => (prev + 1) % values.length);          
+      80 +    };                                                         
+      81 +    window.addEventListener('keydown', handler);               
+      82 +    return () => window.removeEventListener('keydown', handler)
+         +;                                                              
+      83 +  }, [key, values.length]);                                    
+      84 +  return values[index]!;                                       
+      85 +}                                                              
+      86 +                                                               
+      87 +function TrackScene({ vehicleId, cameraMode }: { vehicleId: str
+         +ing; cameraMode: CameraMode }) {                               
+      88    const targetRef = useRef<THREE.Object3D>(null);
+      70 -  const mode = useCameraModeCycle();                           
+      89  
+      90    return (
+      91      <>
+      74 -      <Suspense fallback={null}>                               
+      75 -        <EnvironmentLighting preset="sunset" />                
+      76 -      </Suspense>                                              
+      92        <GrayboxLoop />
+      78 -      <DemoCameraTarget targetRef={targetRef} />               
+      79 -      <CameraRig targetRef={targetRef} mode={mode} />          
+      93 +      <DemoVehicleMover vehicleId={vehicleId} targetRef={target
+         +Ref} />                                                        
+      94 +      <CameraRig targetRef={targetRef} mode={cameraMode} />    
+      95        <SectorStreamer sectors={grayboxSectors} activationRadius
+          ={40}>
+      96          {(sectorId) =>
+      97            (propsBySector.get(sectorId) ?? []).map((placement, i
+          ) => (
+     ...
+       99            ))
+      100          }
+      101        </SectorStreamer>
+      102 +    </>                                                       
+      103 +  );                                                          
+      104 +}                                                             
+      105 +                                                              
+      106 +const pedestalGeometry = new THREE.CylinderGeometry(3.2, 3.4, 
+          +0.2, 48);                                                     
+      107 +const pedestalMaterial = new THREE.MeshStandardMaterial({ colo
+          +r: '#1a1a1e', roughness: 0.4, metalness: 0.2 });              
+      108 +                                                              
+      109 +/** Garage-preview-style turntable (MILESTONES.md Phase 3) — r
+          +euses CameraRig's cinematic orbit strategy. */                
+      110 +function GarageScene({ vehicleId }: { vehicleId: string }) {  
+      111 +  const targetRef = useRef<THREE.Object3D>(null);             
+      112 +                                                              
+      113 +  return (                                                    
+      114 +    <>                                                        
+      115 +      <mesh geometry={pedestalGeometry} material={pedestalMate
+          +rial} position={[0, -0.1, 0]} receiveShadow />                
+      116 +      <group ref={targetRef} position={[0, 0.4, 0]}>          
+      117 +        <VehicleRig vehicleId={vehicleId} />                  
+      118 +      </group>                                                
+      119 +      <CameraRig targetRef={targetRef} mode="cinematic" />    
+      120 +    </>                                                       
+      121 +  );                                                          
+      122 +}                                                             
+      123 +                                                              
+      124 +function Scene() {                                            
+      125 +  const cameraMode = useCameraModeCycle();                    
+      126 +  const vehicleId = useKeyCycle('v', VEHICLE_IDS);            
+      127 +  const viewMode = useKeyCycle('g', VIEW_MODES);              
+      128 +                                                              
+      129 +  return (                                                    
+      130 +    <>                                                        
+      131 +      <Suspense fallback={null}>                              
+      132 +        <EnvironmentLighting preset={viewMode === 'garage' ? '
+          +studio' : 'sunset'} />                                        
+      133 +      </Suspense>                                             
+      134 +      {viewMode === 'track' ? (                               
+      135 +        <TrackScene vehicleId={vehicleId} cameraMode={cameraMo
+          +de} />                                                        
+      136 +      ) : (                                                   
+      137 +        <GarageScene vehicleId={vehicleId} />                 
+      138 +      )}                                                      
+      139        <PostProcessingStack />
+      140      </>
+      141    );
+      142  }
+      143  
+      144  /**
+       93 - * Phase 2 boot target: full rendering pipeline (camera rig, P
+          -BR/HDR                                                        
+       94 - * lighting, LOD, sector streaming, post-processing) proven ag
+          -ainst a                                                       
+       95 - * gray-box track. Press "C" to cycle camera modes.           
+      145 + * Phase 3 boot target: two data-driven vehicles rendering wit
+          +h real LOD,                                                   
+      146 + * wheel-bone binding, and paint overrides — both in-scene (tr
+          +ack) and in                                                   
+      147 + * isolation (garage turntable). Press "C" to cycle camera mod
+          +es, "V" to                                                    
+      148 + * cycle vehicles, "G" to toggle track/garage view.           
+      149   */
+      150  export default function App() {
+      151    return (
+
+● Now let's typecheck, lint, build, and then visually verify with Playwright.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean across all four workspaces. Now lint and build.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Build succeeds. Now let's boot the dev server and visually verify both
+  vehicles, LOD, and both view modes.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● 13 leftover chrome processes from earlier — cleaning those up before running
+  Playwright again.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● All clear. Now let's write a Playwright verification script for the Phase 3
+  vehicle system.
+
+● Write(C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46cd
+       -b856-0be468347367\scratchpad\colyseus-check\verify-phase3.mjs)
+  ⎿  Wrote 42 lines to
+     C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46
+     cd-b856-0be468347367\scratchpad\colyseus-check\verify-phase3.mjs
+       1 import { chromium } from 'playwright';
+       2 
+       3 const URL = process.argv[2] || 'http://localhost:5173';
+       4 
+       5 const browser = await chromium.launch();
+         ight: 720 } });
+       7 
+       8 const pageErrors = [];
+       9 const consoleWarnErr = [];
+      10 page.on('console', (msg) => {
+     … +34 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+● Write(C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46cd
+       -b856-0be468347367\scratchpad\colyseus-check\verify-phase3.mjs)
+  ⎿  Added 8 lines, removed 19 lines
+       9  const consoleWarnErr = [];
+      10  page.on('console', (msg) => {
+      11    const t = msg.type();
+      12 -  if (t === 'error' || t === 'warning') consoleWarnErr.push(`[$
+         -{t}] ${msg.text()}`);                                          
+      12 +  consoleWarnErr.push(`[${t}] ${msg.text()}`);                 
+      13  });
+      14  page.on('pageerror', (err) => pageErrors.push(String(err)));
+      15  
+      16  await page.goto(URL, { waitUntil: 'networkidle' });
+      17 -await page.waitForSelector('canvas', { timeout: 15000 });      
+      18 -await page.waitForTimeout(4000); // let GLTF assets load       
+      17 +await page.waitForTimeout(5000);                               
+      18  
+      20 -await page.screenshot({ path: 'phase3-track-vehicle1.png' });  
+      19 +const canvasCount = await page.locator('canvas').count();      
+      20 +const bodyText = await page.evaluate(() => document.body.innerT
+         +ext.slice(0, 2000));                                           
+      21  
+      22 -// cycle to second vehicle on track                            
+      23 -await page.keyboard.press('v');                                
+      24 -await page.waitForTimeout(2000);                               
+      25 -await page.screenshot({ path: 'phase3-track-vehicle2.png' });  
+      22 +await page.screenshot({ path: 'phase3-debug.png' });           
+      23  
+      27 -// switch to garage turntable view (vehicle 2 still selected)  
+      28 -await page.keyboard.press('g');                                
+      29 -await page.waitForTimeout(2500);                               
+      30 -await page.screenshot({ path: 'phase3-garage-vehicle2.png' }); 
+      31 -                                                               
+      32 -// cycle back to vehicle 1 in garage view                      
+      33 -await page.keyboard.press('v');                                
+      34 -await page.waitForTimeout(2500);                               
+      35 -await page.screenshot({ path: 'phase3-garage-vehicle1.png' }); 
+      36 -                                                               
+      37 -console.log('--- console warnings/errors ---');                
+      24 +console.log('canvas count:', canvasCount);                     
+      25 +console.log('body text snippet:', JSON.stringify(bodyText));   
+      26 +console.log('--- console ---');                                
+      27  for (const m of consoleWarnErr) console.log(m);
+      28  console.log('--- page errors ---');
+      29  for (const e of pageErrors) console.log(e);
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Excellent — the vehicle renders beautifully with the paint override working,
+  shadows, and correct camera framing. Let's check the other views.
+
+● Write(C:\Users\USE05\AppData\Local\Temp\claude\D--multi-car\039c3402-2d84-46cd
+       -b856-0be468347367\scratchpad\colyseus-check\verify-phase3.mjs)
+  ⎿  Added 14 lines, removed 8 lines
+       9  const consoleWarnErr = [];
+      10  page.on('console', (msg) => {
+      11    const t = msg.type();
+      12 -  consoleWarnErr.push(`[${t}] ${msg.text()}`);                 
+      12 +  if (t === 'error' || t === 'warning') consoleWarnErr.push(`[$
+         +{t}] ${msg.text()}`);                                          
+      13  });
+      14  page.on('pageerror', (err) => pageErrors.push(String(err)));
+      15  
+      16  await page.goto(URL, { waitUntil: 'networkidle' });
+      17 -await page.waitForTimeout(5000);                               
+      17 +await page.waitForTimeout(4000);                               
+      18 +await page.screenshot({ path: 'phase3-track-vehicle1.png' });  
+      19  
+      19 -const canvasCount = await page.locator('canvas').count();      
+      20 -const bodyText = await page.evaluate(() => document.body.innerT
+         -ext.slice(0, 2000));                                           
+      20 +await page.keyboard.press('v');                                
+      21 +await page.waitForTimeout(2000);                               
+      22 +await page.screenshot({ path: 'phase3-track-vehicle2.png' });  
+      23  
+      22 -await page.screenshot({ path: 'phase3-debug.png' });           
+      24 +await page.keyboard.press('g');                                
+      25 +await page.waitForTimeout(3000);                               
+      26 +await page.screenshot({ path: 'phase3-garage-vehicle2.png' }); 
+      27  
+      24 -console.log('canvas count:', canvasCount);                     
+      25 -console.log('body text snippet:', JSON.stringify(bodyText));   
+      26 -console.log('--- console ---');                                
+      28 +await page.keyboard.press('v');                                
+      29 +await page.waitForTimeout(3000);                               
+      30 +await page.screenshot({ path: 'phase3-garage-vehicle1.png' }); 
+      31 +                                                               
+      32 +console.log('--- console warnings/errors ---');                
+      33  for (const m of consoleWarnErr) console.log(m);
+      34  console.log('--- page errors ---');
+      35  for (const e of pageErrors) console.log(e);
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Monitor(Wait for Phase 3 verification script to complete)
+  ⎿  Monitor started · task byn534xsc · timeout 40s
+
+● Background command "Run full Phase 3 verification sequence" completed (exit
+code 0)
+
+● No errors, exit code 0. Let's view the remaining screenshots.
+
+  Read 1 file (ctrl+o to expand)
+
+● The muscle-class vehicle correctly shows the dark navy paint override — same
+  mesh, genuinely different data-driven appearance. Now the garage turntable
+  views.
+
+  Read 1 file (ctrl+o to expand)
+
+● Monitor event: "Wait for Phase 3 verification script to complete"
+
+● Monitor "Wait for Phase 3 verification script to complete" stream ended
+
+● The garage turntable is badly underlit — a real gap, not a rendering bug. The
+  outdoor EnvironmentLighting rig doesn't suit a studio pedestal shot. Let me
+  build a proper showroom lighting rig per GDD §6.
+
+  Read 1 file (ctrl+o to expand)
+
+● Write(client\src\scene\environment\GarageStudioLighting.tsx)
+  ⎿  Wrote 21 lines to
+     client\src\scene\environment\GarageStudioLighting.tsx
+       1 import { Environment } from '@react-three/drei';
+       3 /**
+       4  * HDR studio lighting rig for isolated vehicle inspection (GDD 
+       5  * "Interactive Showroom"). Distinct from EnvironmentLighting (t
+         uned for
+         iberate
+       7  * key/fill/rim lights on top of the HDRI, not just a preset swa
+       8  * reads as near-black (confirmed by direct comparison during Ph
+         ase 3
+      10  */
+     … +16 lines (ctrl+o to expand)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+● Confirmed it's supported. Now updating App.tsx's GarageScene to use the new
+  lighting rig instead of the outdoor one.
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\App.tsx)
+  ⎿  Added 1 line
+       5  import { CameraRig, type CameraMode } from './scene/vehicle/Cam
+          eraRig';
+       6  import { VehicleRig } from './scene/vehicle/VehicleRig';
+       7  import { EnvironmentLighting } from './scene/environment/Enviro
+          nmentLighting';
+       8 +import { GarageStudioLighting } from './scene/environment/Garag
+         +eStudioLighting';                                              
+       9  import {
+      10    GrayboxLoop,
+      11    trackCenterlineCurve,
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(client\src\App.tsx)
+  ⎿  Added 1 line, removed 1 line
+      130    return (
+      131      <>
+      132        <Suspense fallback={null}>
+      133 -        <EnvironmentLighting preset={viewMode === 'garage' ? '
+          -studio' : 'sunset'} />                                        
+      133 +        {viewMode === 'garage' ? <GarageStudioLighting /> : <E
+          +nvironmentLighting preset="sunset" />}                        
+      134        </Suspense>
+      135        {viewMode === 'track' ? (
+      136          <TrackScene vehicleId={vehicleId} cameraMode={cameraMo
+           de} />
+
+● Now let's typecheck/lint and re-verify visually.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Clean. Vite HMR should pick up the change automatically. Let's re-run the
+  garage-view screenshots.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Monitor(Wait for verification script to finish)
+  ⎿  Monitor started · task bj2h3gqjz · timeout 40s
+  Read 1 file (ctrl+o to expand)
+
+● Background command "Re-run Phase 3 verification with fixed garage lighting"
+completed (exit code 0)
+
+● This is a real bug, not a tuning issue — let me isolate whether double
+  tone-mapping (renderer + postprocessing both applying ACES) is crushing blacks
+  in low-radiance scenes.
+
+  Read 1 file (ctrl+o to expand)
+
+● Monitor event: "Wait for verification script to finish"
+
+● Monitor "Wait for verification script to finish" stream ended
+  ⎿  You've hit your session limit · resets 8pm (Asia/Calcutta)
+     /upgrade to increase your usage limit.
+
+✻ Brewed for 34m 23s

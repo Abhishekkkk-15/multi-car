@@ -69,6 +69,10 @@ export const vehicleDefinitionSchema = z.object({
     modelPath: z.string().min(1),
     lodPaths: z.tuple([z.string().min(1), z.string().min(1)]),
     wheelBoneNames: z.array(z.string().min(1)).length(4),
+    /** Stock/showroom paint color (hex). Player customization overrides live in PlayerProfile, not here. */
+    defaultPaintHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    /** Node/material name in the model whose base color is tinted to defaultPaintHex / player paint. */
+    paintMaterialName: z.string().min(1),
   }),
   audio: z.object({
     engineProfile: z.string().min(1),

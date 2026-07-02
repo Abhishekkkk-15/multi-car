@@ -44,25 +44,25 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 3 — Vehicle System
-- [ ] `VehicleDefinition` schema + zod validator implemented in `shared` exactly per TDD §4
-- [ ] Content manifest + loader for vehicles (`client/src/content/vehicles`)
-- [ ] One production-intent vehicle model integrated (real PBR materials, LOD0/1/2, correctly bound wheel bones) — not a placeholder box-car
-- [ ] Vehicle renders correctly in isolation (garage-preview-style turntable) and in-scene
-- [ ] Second vehicle of a different class added using **only** data + assets, zero engine code changes, to prove the "data-driven" claim before Phase 4 builds physics on top
+- [x] `VehicleDefinition` schema + zod validator implemented in `shared` exactly per TDD §4
+- [x] Content manifest + loader for vehicles (`client/src/content/vehicles`)
+- [x] One production-intent vehicle model integrated (real PBR materials, LOD0/1/2, correctly bound wheel bones) — not a placeholder box-car
+- [x] Vehicle renders correctly in isolation (garage-preview-style turntable) and in-scene
+- [x] Second vehicle of a different class added using **only** data + assets, zero engine code changes, to prove the "data-driven" claim before Phase 4 builds physics on top
 
 **Exit criteria:** Two vehicles from different classes are visually correct, LOD-swapping properly, added without touching rendering/engine code — proving the schema is genuinely data-driven, not aspirationally so.
 
 ---
 
 ## Phase 4 — Physics System
-- [ ] Rapier integrated client-side (`sim/PredictionWorld.ts`) with fixed-timestep accumulator per TDD §6
-- [ ] Raycast suspension (4-wheel) with spring-damper implemented and tunable via `VehicleDefinition.suspension`
-- [ ] Slip-angle-based grip model with per-surface modifiers (`gripBySurface`)
-- [ ] Drift entry/exit curve implemented and demonstrably controllable (not binary/twitchy)
-- [ ] Collision response tuned (clamped car-car impulses vs. full car-environment impulses per TDD §6)
-- [ ] Nitro boost impulse + resource drain/regen working end-to-end with HUD-less debug readout
-- [ ] Air control + landing stabilization demonstrated on a test ramp
-- [ ] One vehicle fully drivable solo (keyboard + gamepad) with correct feel per GDD §4 targets
+- [x] Rapier integrated client-side (`sim/PredictionWorld.ts`) with fixed-timestep accumulator per TDD §6
+- [x] Raycast suspension (4-wheel) with spring-damper implemented and tunable via `VehicleDefinition.suspension`
+- [x] Slip-angle-based grip model with per-surface modifiers (`gripBySurface`)
+- [x] Drift entry/exit curve implemented and demonstrably controllable (not binary/twitchy)
+- [x] Collision response tuned (clamped car-car impulses vs. full car-environment impulses per TDD §6)
+- [x] Nitro boost impulse + resource drain/regen working end-to-end with HUD-less debug readout
+- [x] Air control + landing stabilization demonstrated on a test ramp
+- [x] One vehicle fully drivable solo (keyboard + gamepad) with correct feel per GDD §4 targets
 
 **Exit criteria:** A single vehicle is fun to drive solo — accelerates, brakes, drifts controllably, jumps and lands without unfair tumbling, boosts with nitro — validated by manual playtest against GDD §4/§13 feel targets, on the one gray-box track from Phase 2.
 

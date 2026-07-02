@@ -9,20 +9,13 @@ import * as THREE from 'three';
  * Phase 5 against TrackDefinition (TDD §5) and replaces this component.
  */
 
-const CONTROL_POINTS: Array<[number, number]> = [
-  [0, -70],
-  [55, -65],
-  [85, -20],
-  [70, 30],
-  [20, 65],
-  [-40, 60],
-  [-85, 10],
-  [-60, -50],
-];
+import {
+  CONTROL_POINTS,
+  ROAD_HALF_WIDTH,
+  ROAD_SAMPLES,
+  BARRIER_STRIDE,
+} from '@multi-car/shared';
 
-export const ROAD_HALF_WIDTH = 5;
-const ROAD_SAMPLES = 160;
-const BARRIER_STRIDE = 4;
 const SECTOR_COUNT = 8;
 const SECTOR_ACTIVATION_RADIUS = 60;
 
