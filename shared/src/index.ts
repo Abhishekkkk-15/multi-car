@@ -17,6 +17,8 @@ export * from './content/trackRegistry';
 export * from './ai/BotController';
 export * from './ai/racingLine';
 
+export * from './repository/ProfileRepository';
+
 export * from './validation/checkpointOrder';
 
 export * from './net/messages';

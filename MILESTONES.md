@@ -127,10 +127,10 @@ Concrete, checkable deliverables and acceptance criteria per phase. Where ROADMA
 ---
 
 ## Phase 10 — Progression System
-- [ ] `ProfileRepository` in-memory implementation live and wired to real race results
-- [ ] XP/Level/Coins accrual rules defined and applied post-race
-- [ ] Stats (wins/losses/fastest lap/total races/play time) tracked accurately across sessions (session-scoped, per Non-Goals)
-- [ ] Profile screen displays real accrued data
+- [x] `ProfileRepository` in-memory implementation live and wired to real race results
+- [x] XP/Level/Coins accrual rules defined and applied post-race
+- [x] Stats (wins/losses/fastest lap/total races/play time) tracked accurately across sessions (session-scoped, per Non-Goals)
+- [x] Profile screen displays real accrued data
 
 **Exit criteria:** Completing races visibly changes XP/level/coins/stats, correctly and consistently, without requiring a database (per architecture seam in ARCHITECTURE.md §6).
 

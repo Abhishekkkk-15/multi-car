@@ -24,7 +24,9 @@ import { PostProcessingStack } from './scene/effects/PostProcessingStack';
 import { listVehicleDefinitions, getVehicleDefinition } from './content/vehicles/manifest';
 import { getTrackDefinition } from './content/tracks/manifest';
 import { GarageScreen } from './garage/GarageScreen';
+import { ProfileScreen, XpToast } from './garage/ProfileScreen';
 import { PlayerProfileStore } from './garage/PlayerProfileStore';
+import type { RaceResultDelta } from '@multi-car/shared';
 import { RaceManager, formatRaceTime, type RacePhase, type RaceManagerState } from './race/RaceManager';
 import { useNetwork } from './net/useNetwork';
 import type { RemotePlayerState } from './net/NetworkClient';
@@ -471,6 +473,9 @@ export default function App() {
   const [, profileVersion] = useState(0);
   const [botStates, setBotStates] = useState<BotState[]>([]);
   const botFleetRef = useRef<BotFleet | null>(null);
+  const [xpDelta, setXpDelta] = useState<RaceResultDelta | null>(null);
+  const [showProfile, setShowProfile] = useState(false);
+  const raceStartTimeRef = useRef<number | null>(null);
 
   const inputSeqRef = useRef(0);
 
@@ -480,6 +485,15 @@ export default function App() {
 
   // Re-render when profile (paint) changes
   useEffect(() => PlayerProfileStore.subscribe(() => profileVersion((n) => n + 1)), []);
+
+  // P key toggles profile screen
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'p' || e.key === 'P') setShowProfile((v) => !v);
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
 
   const currentPaintHex = PlayerProfileStore.getCustomization(vehicleId).paint;
 
@@ -577,11 +591,22 @@ export default function App() {
     setRacePhase(state.phase);
     if (state.phase === 'racing') {
       setShowGo(true);
+      raceStartTimeRef.current = Date.now();
       setTimeout(() => setShowGo(false), 900);
     }
     if (state.phase === 'results') {
       setRaceElapsedMs(state.elapsedMs);
-      PlayerProfileStore.addRaceResult(vehicleId, 'city_circuit_01', state.elapsedMs, true);
+      const playTimeMs = raceStartTimeRef.current ? Date.now() - raceStartTimeRef.current : state.elapsedMs;
+      const delta = PlayerProfileStore.applyRaceResult({
+        vehicleId,
+        trackId: 'city_circuit_01',
+        finishTimeMs: state.elapsedMs,
+        totalLaps: TOTAL_LAPS,
+        position: 1,
+        totalPlayers: 8,
+        playTimeMs,
+      });
+      setXpDelta(delta);
     }
   }, [vehicleId]);
 
@@ -651,11 +676,19 @@ export default function App() {
         />
       )}
 
+      {/* Profile screen (P key) */}
+      {showProfile && <ProfileScreen onClose={() => setShowProfile(false)} />}
+
+      {/* XP award toast after race finish */}
+      {xpDelta && !showProfile && (
+        <XpToast delta={xpDelta} onDone={() => setXpDelta(null)} />
+      )}
+
       {/* Race phase overlays */}
-      {viewMode === 'track' && racePhase === 'lobby' && <LobbyOverlay vehicleName={currentVehicleDef.displayName} />}
-      {viewMode === 'track' && racePhase === 'countdown' && <CountdownOverlay key={raceKey} />}
-      {viewMode === 'track' && showGo && <GoOverlay />}
-      {viewMode === 'track' && racePhase === 'results' && <ResultsOverlay elapsedMs={raceElapsedMs} onRestart={handleRestart} />}
+      {!showProfile && viewMode === 'track' && racePhase === 'lobby' && <LobbyOverlay vehicleName={currentVehicleDef.displayName} />}
+      {!showProfile && viewMode === 'track' && racePhase === 'countdown' && <CountdownOverlay key={raceKey} />}
+      {!showProfile && viewMode === 'track' && showGo && <GoOverlay />}
+      {!showProfile && viewMode === 'track' && racePhase === 'results' && <ResultsOverlay elapsedMs={raceElapsedMs} onRestart={handleRestart} />}
 
       {/* Main race HUD */}
       {viewMode === 'track' && racePhase === 'racing' && (
@@ -741,6 +774,7 @@ export default function App() {
           {viewMode === 'track' ? <span><span className="hud-control-key">R</span> Reset</span> : <span style={{ color: '#ff9f1c', fontWeight: 800 }}>Turntable</span>}
           <span><span className="hud-control-key">V</span> Swap Car</span>
           <span><span className="hud-control-key">G</span> Garage</span>
+          <span><span className="hud-control-key">P</span> Profile</span>
           <span><span className="hud-control-key">C</span> Camera</span>
         </div>
       )}
